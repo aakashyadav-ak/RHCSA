@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RH124 Ch12: Installing and Updating Software with RPM and DNF</title>
+<style>
+:root{--bg:#eef2f5;--card:#fff;--ink:#12263a;--mute:#5d6f80;--line:#d5dde4;--track:#c3cfda;--ok:#12805c;--accent:#0f7b8a;--c:#d98a00;--c-soft:#fdf3df;--warn:#b4570a;--warn-soft:#fdf0e1;--tip:#12805c;--tip-soft:#e2f4ec;--bad:#b3261e;--bad-soft:#fbe9e7;--mark:#fff0a8;--term:#0f1b27;--term-ink:#d7e3ee;--term-p:#6fd3a0;--term-o:#8da0b1;--term-c:#e6b455;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1822;--card:#16232f;--ink:#e8eef3;--mute:#8da0b1;--line:#27394a;--track:#33485b;--ok:#3cc790;--accent:#4fc3d2;--c:#f0b429;--c-soft:#362810;--warn:#f0a35a;--warn-soft:#33261a;--tip:#3cc790;--tip-soft:#15302a;--bad:#f2867f;--bad-soft:#3a1d1b;--mark:#5a4a10;--term:#08111a;--term-ink:#d7e3ee;--term-p:#6fd3a0;--term-o:#8da0b1;--term-c:#e6b455;color-scheme:dark}}
+:root{--hero-bg:#12263a;--hero-text:#f3f6f8;--hero-mute:#b9c7d3}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",system-ui,sans-serif;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:32px 32px;background-attachment:fixed}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 72px}
+h1,h2,h3{font-family:Rockwell,"Roboto Slab",Georgia,serif;margin:0;line-height:1.25}
+a{color:var(--accent);font-weight:600}
+.back{display:inline-block;margin-bottom:12px;font-size:14px}
+.hero{background:var(--hero-bg);color:var(--hero-text);border-radius:18px;padding:28px}
+.hero small{color:var(--hero-mute);font-size:13px;letter-spacing:.04em}
+.hero h1{font-size:clamp(26px,4vw,38px);margin:6px 0 8px}
+.hero p{margin:0;color:var(--hero-mute);max-width:65ch}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}
+.toc a{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:5px 13px;font-size:13.5px;text-decoration:none;color:var(--ink);font-weight:500}
+.toc a:hover{border-color:var(--c);color:var(--c)}
+.toc a.ex{border-style:dashed}
+section{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:14px;padding:22px 24px;margin:22px 0}
+section.extra{border-top-style:dashed;border-top-color:var(--mute)}
+section.extra h2 .n{color:var(--mute)}
+section h2{font-size:23px;margin-bottom:4px}
+section h2 .n{color:var(--c);margin-right:8px}
+.tag{display:inline-block;font:600 12px "Segoe UI",system-ui,sans-serif;border:1px dashed var(--mute);color:var(--mute);border-radius:20px;padding:1px 10px;margin-left:8px;vertical-align:middle}
+section h3{font-size:17px;margin:22px 0 6px;color:var(--c)}
+.lead{color:var(--mute);margin:0 0 10px}
+.why{margin:10px 0 14px;padding:8px 14px;border-left:5px solid var(--accent);background:var(--bg);border-radius:0 10px 10px 0;font-size:15px}
+.why b{color:var(--accent)}
+p{margin:8px 0}
+mark,.k{background:var(--mark);color:inherit;border-radius:4px;padding:0 4px;font-weight:600}
+code{font-family:Consolas,"Cascadia Mono",monospace;font-size:.92em;background:var(--c-soft);border-radius:5px;padding:1px 6px}
+pre.term{background:var(--term);color:var(--term-ink);border-radius:10px;padding:14px 16px;overflow-x:auto;font:13.5px/1.55 Consolas,"Cascadia Mono",monospace;margin:10px 0;white-space:pre}
+pre.term .p{color:var(--term-p)}
+pre.term .o{color:var(--term-o)}
+pre.term .c{color:var(--term-c)}
+.file{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:10px 0}
+.file>b{display:block;background:var(--c-soft);padding:6px 14px;font-size:13.5px;font-family:Consolas,monospace}
+.file pre{margin:0;padding:12px 16px;background:var(--term);color:var(--term-ink);font:13.5px/1.6 Consolas,"Cascadia Mono",monospace;overflow-x:auto}
+.file .add{color:var(--term-p);font-weight:700}
+.note,.warn,.tip{border-radius:10px;padding:10px 14px;margin:12px 0;border-left:5px solid;font-size:15px}
+.note{background:var(--c-soft);border-color:var(--c)}
+.warn{background:var(--warn-soft);border-color:var(--warn)}
+.tip{background:var(--tip-soft);border-color:var(--tip)}
+.note b,.warn b,.tip b{display:block;margin-bottom:2px}
+.tblwrap{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:480px}
+th,td{border:1px solid var(--line);padding:8px 11px;text-align:left;vertical-align:top}
+th{background:var(--c-soft)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin:12px 0}
+.box{border:1px solid var(--line);border-top:4px solid var(--c);border-radius:12px;padding:12px 16px}
+.box h3{margin:0 0 6px}
+.box ul{margin:6px 0 0;padding-left:20px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:10px 0}
+.steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;padding:6px 0}
+.steps li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font:700 14px Rockwell,Georgia,serif;margin-top:1px}
+.steps li>span{flex:1}
+svg.dg{width:100%;height:auto;display:block;margin:14px 0}
+svg.dg text{font-family:"Segoe UI",system-ui,sans-serif;fill:var(--ink);font-size:15px}
+svg.dg .sm{font-size:13px;fill:var(--mute)}
+svg.dg .bd{font-weight:700}
+svg.dg .bx{fill:var(--card);stroke:var(--c);stroke-width:2}
+svg.dg .bs{fill:var(--c-soft);stroke:var(--c);stroke-width:1.5}
+svg.dg .wn{fill:var(--warn-soft);stroke:var(--warn);stroke-width:1.5}
+svg.dg .ok{fill:var(--tip-soft);stroke:var(--tip);stroke-width:1.5}
+svg.dg .ar{stroke:var(--mute);stroke-width:2;fill:none}
+svg.dg .ah{fill:var(--mute)}
+.cmdtable td:first-child{white-space:nowrap}
+.qbar{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between;background:var(--c-soft);border-radius:10px;padding:10px 14px;margin:12px 0;font-weight:600}
+.qcard{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:14px 0;background:var(--card)}
+.qcard h3{margin:0 0 10px;font-size:16px;color:var(--ink)}
+.qcard h3 span{color:var(--c);margin-right:6px}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;padding:9px 13px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--c)}
+.opt:disabled{cursor:default}
+.opt.right{background:var(--tip-soft);border-color:var(--tip);font-weight:600}
+.opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.exp{display:none;margin-top:8px;padding:8px 12px;border-radius:8px;background:var(--c-soft);font-size:14.5px}
+.exp.show{display:block}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 16px;font:inherit;cursor:pointer}
+.btn:hover{border-color:var(--c)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#result{display:none;margin:14px 0;padding:14px 16px;border-radius:12px;border:2px solid var(--c);background:var(--card);font-size:17px}
+footer{text-align:center;color:var(--mute);font-size:13px;margin-top:30px}
+@media(max-width:560px){section{padding:16px 14px}}
+details{border:1px solid var(--line);border-radius:10px;margin:8px 0;background:var(--card)}
+summary{cursor:pointer;padding:9px 14px;font-weight:600}
+details[open] summary{border-bottom:1px solid var(--line);color:var(--c)}
+details .ans{padding:6px 14px 10px}
+.goal{border:1px dashed var(--c);border-radius:10px;padding:8px 14px;margin:10px 0;background:var(--c-soft)}
+</style></head>
+<body><div class="wrap">
+<a class="back" href="../rhcsa-dashboard.html">&larr; Back to dashboard</a>
+<header class="hero"><small>RH124 &middot; CHAPTER 12 &middot; RHEL 10</small><h1>Installing and Updating Software with RPM &amp; DNF</h1><p>Query packages with <mark>rpm</mark>, install and update software with <mark>dnf</mark>, and configure <mark>.repo</mark> files in <code>/etc/yum.repos.d/</code>.</p></header>
+<nav class="toc" aria-label="Chapter sections"><a href="#intro">RPM vs DNF</a><a href="#rpm">rpm queries</a><a href="#dnf">DNF basics</a><a href="#repos">Repositories</a><a href="#lab">Lab</a><a href="#interview">Interview Q&A</a><a href="#cheat">Commands list</a><a href="#quiz">Quiz</a></nav>
+
+<section id="intro"><h2><span class="n">1</span>RPM vs DNF: how RHEL installs software</h2>
+<div class="why"><b>Why?</b> Installing, updating, and checking software packages is an everyday admin job — and a core RHCSA exam skill.</div>
+<p>In RHEL, software is packaged into <b>.rpm</b> files (Red Hat Package Manager). Each RPM contains the program files, metadata (version, description), and install scripts.</p>
+<svg class="dg" viewBox="0 0 900 145" role="img" aria-label="Parts of an RPM filename: name, version, release, architecture">
+<rect class="bs" x="15" y="25" width="180" height="52" rx="10"/><text class="bd" x="105" y="56" text-anchor="middle">httpd</text>
+<rect class="ok" x="210" y="25" width="180" height="52" rx="10"/><text class="bd" x="300" y="56" text-anchor="middle">2.4.63</text>
+<rect class="wn" x="405" y="25" width="180" height="52" rx="10"/><text class="bd" x="495" y="56" text-anchor="middle">1.el10</text>
+<rect class="bx" x="600" y="25" width="180" height="52" rx="10"/><text class="bd" x="690" y="56" text-anchor="middle">x86_64</text>
+<rect class="bx" x="795" y="25" width="90" height="52" rx="10"/><text class="bd" x="840" y="56" text-anchor="middle">.rpm</text>
+<text class="bd" x="105" y="102" text-anchor="middle">Name</text><text class="sm" x="105" y="122" text-anchor="middle">package name</text>
+<text class="bd" x="300" y="102" text-anchor="middle">Version</text><text class="sm" x="300" y="122" text-anchor="middle">upstream version</text>
+<text class="bd" x="495" y="102" text-anchor="middle">Release</text><text class="sm" x="495" y="122" text-anchor="middle">RHEL build #</text>
+<text class="bd" x="690" y="102" text-anchor="middle">Architecture</text><text class="sm" x="690" y="122" text-anchor="middle">CPU (or noarch)</text>
+</svg>
+<div class="tblwrap"><table><tr><th>Tool</th><th>Role</th><th>Handles dependencies?</th><th>Best used for</th></tr><tr><td><code>rpm</code></td><td>Low-level tool</td><td><b>No</b> (fails if dependencies are missing)</td><td>Querying installed packages or inspecting a local <code>.rpm</code> file</td></tr><tr><td><code>dnf</code></td><td>High-level tool (replaces <code>yum</code>)</td><td><b>Yes!</b> Automatically downloads &amp; installs needed libraries</td><td>Installing, updating, removing, and searching packages from repositories</td></tr></table></div>
+<div class="note"><b>Two main RHEL 10 repositories</b>
+<b>BaseOS:</b> Core operating system packages (kernel, bash, systemd, core libraries).<br>
+<b>AppStream:</b> User-space applications, web servers (<code>httpd</code>), databases, and developer tools.<br>
+<i>Update for RHEL 10:</i> In RHEL 8/9, AppStream used <code>dnf module</code> streams; in RHEL 10, AppStream ships standard versioned RPM packages directly.</div>
+</section>
+
+<section id="rpm"><h2><span class="n">2</span>Investigating packages with rpm</h2>
+<div class="why"><b>Why?</b> <code>rpm -q</code> is super fast and works offline because it reads the local RPM database.</div>
+<pre class="term"><span class="p">$ </span>rpm -qa | head -3               <span class="c"># List ALL installed packages</span>
+<span class="p">$ </span>rpm -q dnf                      <span class="c"># Check if 'dnf' is installed &amp; its version</span>
+<span class="o">dnf-4.20.0-12.el10_0.noarch</span>
+<span class="p">$ </span>rpm -qi httpd                   <span class="c"># Detailed info (summary, size, license)</span>
+<span class="p">$ </span>rpm -ql httpd                   <span class="c"># List all files installed by httpd</span>
+<span class="p">$ </span>rpm -qc httpd                   <span class="c"># List only CONFIG files of httpd</span>
+<span class="p">$ </span>rpm -qd openssh-clients         <span class="c"># List only DOCUMENTATION files</span>
+<span class="p">$ </span>rpm -qf /etc/yum.repos.d        <span class="c"># Which package owns this file/folder?</span>
+<span class="p">$ </span>rpm -q --scripts openssh-server <span class="c"># Scripts run during install/remove</span>
+<span class="p">$ </span>rpm -q --changelog audit | head <span class="c"># Change history &amp; security fixes</span></pre>
+<h3>Inspecting a downloaded (uninstalled) .rpm file</h3>
+<p>Add <code>-p</code> (package file) to any query to inspect a local <code>.rpm</code> file before installing it!</p>
+<pre class="term"><span class="p">$ </span>rpm -qpi rhcsa-script-1.0.0-1.noarch.rpm   <span class="c"># Info of local .rpm</span>
+<span class="p">$ </span>rpm -qpl rhcsa-script-1.0.0-1.noarch.rpm   <span class="c"># Files inside local .rpm</span>
+<span class="p"># </span>rpm -ivh rhcsa-script-1.0.0-1.noarch.rpm   <span class="c"># Install local .rpm (-i install, -v verbose, -h hash bar)</span></pre>
+<h3>Extract files from an RPM without installing it</h3>
+<pre class="term"><span class="p">$ </span>rpm2cpio httpd-2.4.63-1.el10.x86_64.rpm | cpio -tv   <span class="c"># Preview files</span>
+<span class="p">$ </span>rpm2cpio httpd-2.4.63-1.el10.x86_64.rpm | cpio -idv  <span class="c"># Extract into current folder</span></pre>
+</section>
+
+<section id="dnf"><h2><span class="n">3</span>Installing, updating &amp; removing with DNF</h2>
+<div class="why"><b>Why?</b> <code>dnf</code> is the standard tool you will use 95% of the time — it resolves dependencies and logs every change.</div>
+<pre class="term"><span class="p">$ </span>dnf search nmap               <span class="c"># Search name &amp; summary (add 'all' for descriptions too)</span>
+<span class="p">$ </span>dnf info httpd                <span class="c"># Details before installing</span>
+<span class="p">$ </span>dnf list http*                <span class="c"># List installed &amp; available packages</span>
+<span class="p">$ </span>dnf provides /var/www/html    <span class="c"># Find which package provides a file or command</span>
+<span class="p">$ </span>sudo dnf install httpd        <span class="c"># Install package + dependencies (add -y to skip prompt)</span>
+<span class="p">$ </span>sudo dnf install ./local.rpm  <span class="c"># Install local .rpm AND auto-fix dependencies!</span>
+<span class="p">$ </span>sudo dnf update               <span class="c"># Update all installed packages</span>
+<span class="p">$ </span>sudo dnf remove httpd         <span class="c"># Remove package + packages that depend on it</span></pre>
+<div class="tip"><b>Kernel updates are special!</b>When you run <code>sudo dnf update kernel</code>, DNF does <b>not</b> overwrite your old kernel. It installs the new kernel alongside the old one so you can still boot the old kernel if anything breaks! Check installed kernels with <code>dnf list kernel</code> and the running kernel with <code>uname -r</code>.</div>
+<h3>Package Groups &amp; DNF History</h3>
+<pre class="term"><span class="p">$ </span>dnf group list                          <span class="c"># List available groups (add 'hidden' for all)</span>
+<span class="p">$ </span>dnf group info 'Security Tools'         <span class="c"># See mandatory, default, optional packages</span>
+<span class="p">$ </span>sudo dnf group install 'System Tools'   <span class="c"># Install a whole group</span>
+<span class="p">$ </span>sudo dnf group remove 'System Tools'    <span class="c"># Remove a group</span>
+
+<span class="p">$ </span>dnf history                             <span class="c"># List past install/remove transactions</span>
+<span class="p">$ </span>dnf history info 9                      <span class="c"># Details of transaction #9</span>
+<span class="p">$ </span>sudo dnf history undo 9                 <span class="c"># Reverse transaction #9!</span></pre>
+</section>
+
+<section id="repos"><h2><span class="n">4</span>Configuring DNF Repositories &amp; GPG Keys</h2>
+<div class="why"><b>Why?</b> On the RHCSA exam, one of the very first tasks is configuring local or classroom DNF repositories so you can install packages!</div>
+<p>Repository config files live in <code>/etc/yum.repos.d/</code> and must end with <code>.repo</code>.</p>
+<svg class="dg" viewBox="0 0 900 170" role="img" aria-label="How dnf reads .repo files, checks GPG keys, and installs packages">
+<defs><marker id="a12" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+<rect class="bs" x="15" y="40" width="215" height="85" rx="12"/><text class="bd" x="122" y="75" text-anchor="middle">/etc/yum.repos.d/*.repo</text><text class="sm" x="122" y="99" text-anchor="middle">baseurl, enabled, gpgcheck</text>
+<line class="ar" x1="232" y1="82" x2="298" y2="82" marker-end="url(#a12)"/>
+<rect class="wn" x="300" y="40" width="235" height="85" rx="12"/><text class="bd" x="417" y="75" text-anchor="middle">Repo Server (http/file)</text><text class="sm" x="417" y="99" text-anchor="middle">BaseOS / AppStream / Custom</text>
+<line class="ar" x1="537" y1="82" x2="603" y2="82" marker-end="url(#a12)"/>
+<rect class="ok" x="605" y="40" width="275" height="85" rx="12"/><text class="bd" x="742" y="75" text-anchor="middle">GPG Signature Check</text><text class="sm" x="742" y="99" text-anchor="middle">Verifies package is authentic</text>
+</svg>
+<h3>Method 1: Write a .repo file manually (Exam favorite!)</h3>
+<div class="file"><b>/etc/yum.repos.d/custom.repo</b><pre><span class="add">[custom-baseos]</span>
+<span class="add">name=Custom RHEL 10 BaseOS</span>
+<span class="add">baseurl=http://content.example.com/rhel10.0/x86_64/dvd/BaseOS</span>
+<span class="add">enabled=1</span>
+<span class="add">gpgcheck=0</span></pre></div>
+<h3>Method 2: Use dnf config-manager</h3>
+<pre class="term"><span class="p"># </span>dnf repolist all                                         <span class="c"># See enabled &amp; disabled repos</span>
+<span class="p"># </span>dnf config-manager --add-repo http://repo.example.com/rht  <span class="c"># Auto-create a .repo file</span>
+<span class="p"># </span>dnf config-manager --enable REPO_ID                      <span class="c"># Enable a repo persistently</span>
+<span class="p"># </span>dnf config-manager --disable REPO_ID                     <span class="c"># Disable a repo persistently</span></pre>
+<div class="warn"><b>GPG Key check (gpgcheck=1 vs 0)</b>By default, DNF checks the digital GPG signature of every RPM (<code>gpgcheck=1</code>). If you add a trusted third-party repo (like EPEL), specify <code>gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-...</code> or import the key with <code>rpm --import KEY_FILE</code>. For unsigned classroom/exam repos, set <code>gpgcheck=0</code> in the <code>.repo</code> file.</div>
+</section>
+
+<section id="lab"><h2><span class="n">5</span>Lab: Configure a repo and manage packages</h2>
+<div class="goal"><b>Goal:</b> Add <code>/etc/yum.repos.d/errata.repo</code>, install <code>rht-system</code>, remove <code>cups</code>, and inspect + install a local RPM file.</div>
+<ol class="steps">
+<li><span>Start lab: <code>lab start software-review</code> and SSH to <code>root@serverb</code>.</span></li>
+<li><span>Create <code>/etc/yum.repos.d/errata.repo</code> with <code>[errata]</code>, <code>name=Errata</code>, <code>baseurl=...</code>, <code>enabled=1</code>, <code>gpgcheck=0</code>.</span></li>
+<li><span>Verify repo: <code>dnf repolist</code></span></li>
+<li><span>Install package: <code>dnf install -y rht-system</code></span></li>
+<li><span>Remove package: <code>dnf remove -y cups</code></span></li>
+<li><span>Inspect local RPM: <code>rpm -qpi ~/rhcsa-script-1.0.0-1.noarch.rpm</code></span></li>
+<li><span>Install local RPM via DNF: <code>dnf install -y ~/rhcsa-script-1.0.0-1.noarch.rpm</code></span></li>
+<li><span>Verify &amp; grade: <code>rpm -q rhcsa-script</code>, then on workstation run <code>lab grade software-review</code>.</span></li>
+</ol>
+</section>
+
+<section id="interview"><h2><span class="n">6</span>Interview &amp; Common Errors</h2>
+<details><summary>What is the difference between rpm and dnf?</summary><div class="ans"><code>rpm</code> is low-level and does not resolve dependencies; it is mainly used for fast local queries. <code>dnf</code> is high-level, works with remote repositories, automatically solves dependencies, and tracks history.</div></details>
+<details><summary>How do you find which package provides a specific file (like /etc/hosts or semanage)?</summary><div class="ans">If the file is already on your system: <code>rpm -qf /etc/hosts</code>. If it is NOT installed yet: <code>dnf provides */semanage</code>.</div></details>
+<details><summary>How do you undo an accidental dnf install or remove?</summary><div class="ans">Run <code>dnf history</code> to find the transaction ID, then <code>sudo dnf history undo ID</code>.</div></details>
+<details><summary>Why did dnf fail with "GPG check FAILED"?</summary><div class="ans">The repo has <code>gpgcheck=1</code> but the signing key is missing or the RPM is unsigned. Import the key with <code>rpm --import</code> or (for unsigned lab repos) set <code>gpgcheck=0</code>.</div></details>
+</section>
+
+<section id="cheat"><h2><span class="n">7</span>All commands in one list</h2>
+<div class="tblwrap"><table class="cmdtable"><tr><th>Command</th><th>Use</th></tr><tr><td><code>rpm -qa</code> / <code>rpm -q PKG</code></td><td>List all installed packages / check one package</td></tr><tr><td><code>rpm -qi PKG</code> / <code>rpm -ql PKG</code></td><td>Package info / list files installed by package</td></tr><tr><td><code>rpm -qf /path/to/file</code></td><td>Find which installed package owns a file</td></tr><tr><td><code>rpm -qpi FILE.rpm</code> / <code>-qpl</code></td><td>Inspect an uninstalled local <code>.rpm</code> file</td></tr><tr><td><code>rpm2cpio FILE.rpm | cpio -idv</code></td><td>Extract files from an RPM without installing</td></tr><tr><td><code>dnf search KEYWORD</code> / <code>dnf info PKG</code></td><td>Search repositories / view package details</td></tr><tr><td><code>dnf provides PATH</code></td><td>Find which repo package provides a file or binary</td></tr><tr><td><code>dnf install PKG</code> / <code>dnf remove PKG</code></td><td>Install or remove package with dependencies</td></tr><tr><td><code>dnf update</code></td><td>Update all installed packages</td></tr><tr><td><code>dnf group list</code> / <code>group install 'NAME'</code></td><td>List or install a package group</td></tr><tr><td><code>dnf history</code> / <code>dnf history undo ID</code></td><td>View transaction log / undo a transaction</td></tr><tr><td><code>dnf repolist all</code></td><td>Show all enabled and disabled repositories</td></tr><tr><td><code>dnf config-manager --add-repo URL</code></td><td>Create a <code>.repo</code> file in <code>/etc/yum.repos.d/</code></td></tr><tr><td><code>dnf config-manager --enable/--disable ID</code></td><td>Persistently enable or disable a repository</td></tr></table></div>
+</section>
+
+<section id="quiz"><h2><span class="n">8</span>Quiz: test yourself</h2>
+<p class="lead">12 multiple-choice questions on RPM, DNF, and Repositories.</p>
+<div class="qbar"><span id="prog">Answered: 0 / 12</span><span id="sc">Correct: 0</span><button class="btn" id="rs" type="button">Restart quiz</button></div>
+<div id="qs"></div><div id="result" role="status"></div>
+</section>
+
+<footer>RH124 &middot; Chapter 12 &middot; Installing and Updating Software with RPM and DNF</footer></div>
+<script>
+const Q=[{"q": "What are the two main official software repositories in RHEL 10?", "o": ["Core and Extra", "BaseOS and AppStream", "Main and Contrib", "System and User"], "a": 1, "e": "BaseOS holds core OS packages; AppStream holds user applications and tools."}, {"q": "Which command finds which installed package owns <code>/etc/passwd</code>?", "o": ["rpm -ql /etc/passwd", "rpm -qf /etc/passwd", "rpm -qi /etc/passwd", "rpm -qa /etc/passwd"], "a": 1, "e": "-qf means query file."}, {"q": "Which option lets <code>rpm -q</code> inspect a downloaded <code>.rpm</code> file that is NOT installed yet?", "o": ["-f", "-p", "-l", "-u"], "a": 1, "e": "-p queries a package file, e.g. rpm -qpi file.rpm."}, {"q": "Which command finds which repository package provides a command you don't have installed yet?", "o": ["rpm -qf", "dnf provides", "dnf list", "dnf history"], "a": 1, "e": "dnf provides searches available repositories for matching file paths."}, {"q": "What happens when you run <code>sudo dnf update kernel</code>?", "o": ["The old kernel is deleted immediately", "The new kernel is installed alongside the old kernel", "Nothing happens until you run rpm", "The system wipes /boot"], "a": 1, "e": "Kernels are installed side-by-side so you can fall back to the old one if needed."}, {"q": "Where are DNF repository configuration files stored?", "o": ["/etc/dnf.repos/", "/etc/yum.repos.d/", "/var/lib/rpm/", "/usr/share/repos/"], "a": 1, "e": "Repo files live in /etc/yum.repos.d/ and end in .repo."}, {"q": "Which command reverses DNF transaction #7?", "o": ["dnf rollback 7", "dnf history undo 7", "dnf remove 7", "rpm -e 7"], "a": 1, "e": "dnf history undo ID reverses a recorded transaction."}, {"q": "How do you extract files from an <code>.rpm</code> archive without installing it?", "o": ["tar -xf file.rpm", "rpm2cpio file.rpm | cpio -idv", "dnf extract file.rpm", "unzip file.rpm"], "a": 1, "e": "rpm2cpio converts the RPM to a cpio archive, and cpio -idv extracts it."}, {"q": "Which command persistently enables a disabled repository?", "o": ["dnf repolist --enable ID", "dnf config-manager --enable ID", "rpm --enable ID", "dnf install --repo ID"], "a": 1, "e": "dnf config-manager --enable/--disable edits the .repo file persistently."}, {"q": "What does <code>gpgcheck=1</code> in a <code>.repo</code> file do?", "o": ["Compresses packages", "Verifies the cryptographic signature of packages before installing", "Speeds up downloads", "Disables the repo"], "a": 1, "e": "gpgcheck=1 ensures packages are signed by a trusted GPG key."}, {"q": "Why is <code>dnf install ./app.rpm</code> usually better than <code>rpm -ivh ./app.rpm</code>?", "o": ["dnf automatically downloads and installs missing dependencies", "rpm cannot install local files", "dnf skips permissions", "rpm only works online"], "a": 0, "e": "rpm fails if dependencies are missing; dnf resolves them from enabled repos."}, {"q": "Which command lists all files installed by the <code>httpd</code> package?", "o": ["rpm -qf httpd", "rpm -ql httpd", "rpm -qd httpd", "dnf search httpd"], "a": 1, "e": "-ql lists all files belonging to an installed package."}];
+
+const N=Q.length,qs=document.getElementById("qs"),prog=document.getElementById("prog"),sc=document.getElementById("sc"),res=document.getElementById("result");
+let done=0,good=0;
+function build(){
+ qs.innerHTML="";done=0;good=0;res.style.display="none";upd();
+ Q.forEach((it,i)=>{
+  const c=document.createElement("div");c.className="qcard";
+  const h=document.createElement("h3");h.innerHTML="<span>Q"+(i+1)+".</span>"+it.q;c.appendChild(h);
+  const ex=document.createElement("div");ex.className="exp";
+  const bs=[];
+  it.o.forEach((t,j)=>{
+   const b=document.createElement("button");b.type="button";b.className="opt";b.textContent=t;
+   b.onclick=()=>{
+    bs.forEach(x=>x.disabled=true);
+    bs[it.a].classList.add("right");
+    if(j===it.a){good++;ex.innerHTML="<b>Right.</b> "+it.e}else{b.classList.add("wrong");ex.innerHTML="<b>Not quite.</b> "+it.e}
+    ex.classList.add("show");done++;upd();
+    if(done===N)finish();
+   };
+   bs.push(b);c.appendChild(b);
+  });
+  c.appendChild(ex);qs.appendChild(c);
+ });
+}
+function upd(){prog.textContent="Answered: "+done+" / "+N;sc.textContent="Correct: "+good}
+function finish(){
+ const p=Math.round(good*100/N);
+ let m=p>=85?"Great work. You know this chapter.":p>=60?"Good. Read the questions you missed again.":"Read the chapter once more, then retry.";
+ res.innerHTML="<b>Final score: "+good+" / "+N+" ("+p+"%)</b><br>"+m;
+ res.style.display="block";res.scrollIntoView({behavior:"smooth",block:"center"});
+}
+document.getElementById("rs").onclick=()=>{build();document.getElementById("quiz").scrollIntoView({behavior:"smooth"})};
+build();
+
+</script></body></html>

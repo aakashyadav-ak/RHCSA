@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RH124 Ch05: Getting AI-assisted Help with RHEL Lightspeed</title>
+<style>
+:root{--bg:#eef2f5;--card:#fff;--ink:#12263a;--mute:#5d6f80;--line:#d5dde4;--track:#c3cfda;--ok:#12805c;--accent:#0f7b8a;--c:#0e8aa3;--c-soft:#e1f3f7;--warn:#b4570a;--warn-soft:#fdf0e1;--tip:#12805c;--tip-soft:#e2f4ec;--bad:#b3261e;--bad-soft:#fbe9e7;--mark:#fff0a8;--term:#0f1b27;--term-ink:#d7e3ee;--term-p:#6fd3a0;--term-o:#8da0b1;--term-c:#e6b455;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1822;--card:#16232f;--ink:#e8eef3;--mute:#8da0b1;--line:#27394a;--track:#33485b;--ok:#3cc790;--accent:#4fc3d2;--c:#4fc3d2;--c-soft:#132f38;--warn:#f0a35a;--warn-soft:#33261a;--tip:#3cc790;--tip-soft:#15302a;--bad:#f2867f;--bad-soft:#3a1d1b;--mark:#5a4a10;--term:#08111a;--term-ink:#d7e3ee;--term-p:#6fd3a0;--term-o:#8da0b1;--term-c:#e6b455;color-scheme:dark}}
+:root{--hero-bg:#12263a;--hero-text:#f3f6f8;--hero-mute:#b9c7d3}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",system-ui,sans-serif;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:32px 32px;background-attachment:fixed}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 72px}
+h1,h2,h3{font-family:Rockwell,"Roboto Slab",Georgia,serif;margin:0;line-height:1.25}
+a{color:var(--accent);font-weight:600}
+.back{display:inline-block;margin-bottom:12px;font-size:14px}
+.hero{background:var(--hero-bg);color:var(--hero-text);border-radius:18px;padding:28px}
+.hero small{color:var(--hero-mute);font-size:13px;letter-spacing:.04em}
+.hero h1{font-size:clamp(26px,4vw,38px);margin:6px 0 8px}
+.hero p{margin:0;color:var(--hero-mute);max-width:65ch}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}
+.toc a{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:5px 13px;font-size:13.5px;text-decoration:none;color:var(--ink);font-weight:500}
+.toc a:hover{border-color:var(--c);color:var(--c)}
+.toc a.ex{border-style:dashed}
+section{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:14px;padding:22px 24px;margin:22px 0}
+section.extra{border-top-style:dashed;border-top-color:var(--mute)}
+section.extra h2 .n{color:var(--mute)}
+section h2{font-size:23px;margin-bottom:4px}
+section h2 .n{color:var(--c);margin-right:8px}
+.tag{display:inline-block;font:600 12px "Segoe UI",system-ui,sans-serif;border:1px dashed var(--mute);color:var(--mute);border-radius:20px;padding:1px 10px;margin-left:8px;vertical-align:middle}
+section h3{font-size:17px;margin:22px 0 6px;color:var(--c)}
+.lead{color:var(--mute);margin:0 0 10px}
+.why{margin:10px 0 14px;padding:8px 14px;border-left:5px solid var(--accent);background:var(--bg);border-radius:0 10px 10px 0;font-size:15px}
+.why b{color:var(--accent)}
+p{margin:8px 0}
+mark,.k{background:var(--mark);color:inherit;border-radius:4px;padding:0 4px;font-weight:600}
+code{font-family:Consolas,"Cascadia Mono",monospace;font-size:.92em;background:var(--c-soft);border-radius:5px;padding:1px 6px}
+pre.term{background:var(--term);color:var(--term-ink);border-radius:10px;padding:14px 16px;overflow-x:auto;font:13.5px/1.55 Consolas,"Cascadia Mono",monospace;margin:10px 0;white-space:pre}
+pre.term .p{color:var(--term-p)}
+pre.term .o{color:var(--term-o)}
+pre.term .c{color:var(--term-c)}
+.file{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:10px 0}
+.file>b{display:block;background:var(--c-soft);padding:6px 14px;font-size:13.5px;font-family:Consolas,monospace}
+.file pre{margin:0;padding:12px 16px;background:var(--term);color:var(--term-ink);font:13.5px/1.6 Consolas,"Cascadia Mono",monospace;overflow-x:auto}
+.file .add{color:var(--term-p);font-weight:700}
+.note,.warn,.tip{border-radius:10px;padding:10px 14px;margin:12px 0;border-left:5px solid;font-size:15px}
+.note{background:var(--c-soft);border-color:var(--c)}
+.warn{background:var(--warn-soft);border-color:var(--warn)}
+.tip{background:var(--tip-soft);border-color:var(--tip)}
+.note b,.warn b,.tip b{display:block;margin-bottom:2px}
+.tblwrap{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:480px}
+th,td{border:1px solid var(--line);padding:8px 11px;text-align:left;vertical-align:top}
+th{background:var(--c-soft)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin:12px 0}
+.box{border:1px solid var(--line);border-top:4px solid var(--c);border-radius:12px;padding:12px 16px}
+.box h3{margin:0 0 6px}
+.box ul{margin:6px 0 0;padding-left:20px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:10px 0}
+.steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;padding:6px 0}
+.steps li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font:700 14px Rockwell,Georgia,serif;margin-top:1px}
+.steps li>span{flex:1}
+svg.dg{width:100%;height:auto;display:block;margin:14px 0}
+svg.dg text{font-family:"Segoe UI",system-ui,sans-serif;fill:var(--ink);font-size:15px}
+svg.dg .sm{font-size:13px;fill:var(--mute)}
+svg.dg .bd{font-weight:700}
+svg.dg .bx{fill:var(--card);stroke:var(--c);stroke-width:2}
+svg.dg .bs{fill:var(--c-soft);stroke:var(--c);stroke-width:1.5}
+svg.dg .wn{fill:var(--warn-soft);stroke:var(--warn);stroke-width:1.5}
+svg.dg .ok{fill:var(--tip-soft);stroke:var(--tip);stroke-width:1.5}
+svg.dg .ar{stroke:var(--mute);stroke-width:2;fill:none}
+svg.dg .ah{fill:var(--mute)}
+.cmdtable td:first-child{white-space:nowrap}
+.qbar{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between;background:var(--c-soft);border-radius:10px;padding:10px 14px;margin:12px 0;font-weight:600}
+.qcard{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:14px 0;background:var(--card)}
+.qcard h3{margin:0 0 10px;font-size:16px;color:var(--ink)}
+.qcard h3 span{color:var(--c);margin-right:6px}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;padding:9px 13px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--c)}
+.opt:disabled{cursor:default}
+.opt.right{background:var(--tip-soft);border-color:var(--tip);font-weight:600}
+.opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.exp{display:none;margin-top:8px;padding:8px 12px;border-radius:8px;background:var(--c-soft);font-size:14.5px}
+.exp.show{display:block}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 16px;font:inherit;cursor:pointer}
+.btn:hover{border-color:var(--c)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#result{display:none;margin:14px 0;padding:14px 16px;border-radius:12px;border:2px solid var(--c);background:var(--card);font-size:17px}
+footer{text-align:center;color:var(--mute);font-size:13px;margin-top:30px}
+@media(max-width:560px){section{padding:16px 14px}}
+details{border:1px solid var(--line);border-radius:10px;margin:8px 0;background:var(--card)}
+summary{cursor:pointer;padding:9px 14px;font-weight:600}
+details[open] summary{border-bottom:1px solid var(--line);color:var(--c)}
+details .ans{padding:6px 14px 10px}
+.goal{border:1px dashed var(--c);border-radius:10px;padding:8px 14px;margin:10px 0;background:var(--c-soft)}
+</style></head>
+<body><div class="wrap">
+<a class="back" href="../rhcsa-dashboard.html">&larr; Back to dashboard</a>
+<header class="hero"><small>RH124 &middot; CHAPTER 5 &middot; RHEL 10</small><h1>Getting AI-assisted Help with RHEL Lightspeed</h1><p>Use the <mark>command-line assistant (c)</mark> powered by RHEL Lightspeed to ask plain-English questions, analyze logs, and troubleshoot faster right inside your terminal.</p></header>
+<nav class="toc" aria-label="Chapter sections"><a href="#what">What is Lightspeed</a><a href="#install">Install & run</a><a href="#modes">4 ways to use c</a><a href="#lab">Guided exercise</a><a href="#interview">Interview Q&A</a><a href="#cheat">Commands list</a><a href="#quiz">Quiz</a></nav>
+
+<section id="what"><h2><span class="n">1</span>What is RHEL Lightspeed?</h2>
+<div class="why"><b>Why?</b> Instead of leaving your terminal to search documentation, RHEL 10 gives you an AI helper right at the command line.</div>
+<p><b>Red Hat Enterprise Linux Lightspeed</b> brings AI help directly into RHEL 10 (included with a Red Hat subscription). It has two parts:</p>
+<div class="two">
+<div class="box"><h3>1. Command-line Assistant (<code>c</code>)</h3><ul><li>Ask questions in plain English inside the terminal.</li><li>Get commands, explanations, and troubleshooting tips.</li><li>This is what Chapter 5 teaches!</li></ul></div>
+<div class="box"><h3>2. Insights Image Builder Recommendations</h3><ul><li>Suggests helpful packages while you build custom OS images in Hybrid Cloud Console.</li><li>Helps avoid missing dependencies.</li></ul></div>
+</div>
+<svg class="dg" viewBox="0 0 900 200" role="img" aria-label="How the RHEL Lightspeed command-line assistant works">
+<defs><marker id="a5" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+<rect class="bs" x="15" y="45" width="225" height="105" rx="12"/><text class="bd" x="127" y="80" text-anchor="middle">Your Terminal (RHEL 10)</text><text class="sm" x="127" y="104" text-anchor="middle">c chat "question"</text><text class="sm" x="127" y="126" text-anchor="middle">+ optional piped log / -a file</text>
+<line class="ar" x1="242" y1="97" x2="328" y2="97" marker-end="url(#a5)"/><text class="sm" x="285" y="85" text-anchor="middle">Internet</text>
+<rect class="wn" x="330" y="35" width="250" height="125" rx="12"/><text class="bd" x="455" y="68" text-anchor="middle">IBM watsonx AI (SaaS)</text><text class="sm" x="455" y="92" text-anchor="middle">IBM Granite LLM</text><text class="sm" x="455" y="114" text-anchor="middle">Trained on Red Hat docs</text><text class="sm" x="455" y="136" text-anchor="middle">&amp; Knowledgebase (KCS)</text>
+<line class="ar" x1="582" y1="97" x2="658" y2="97" marker-end="url(#a5)"/><text class="sm" x="620" y="85" text-anchor="middle">Answer</text>
+<rect class="ok" x="660" y="45" width="225" height="105" rx="12"/><text class="bd" x="772" y="80" text-anchor="middle">You Review First!</text><text class="sm" x="772" y="104" text-anchor="middle">Check command accuracy</text><text class="sm" x="772" y="126" text-anchor="middle">before running on server</text>
+</svg>
+<div class="warn"><b>Important limits to remember</b>
+1. <b>Needs internet + subscription:</b> It runs externally on IBM watsonx AI (Granite model) as SaaS.<br>
+2. <b>Cannot see your machine automatically:</b> If you ask "How much free RAM do I have?", it cannot read your server — it will tell you which command to run (like <code>free -h</code>). It only sees files or outputs that <b>you</b> pipe or attach.<br>
+3. <b>Always double-check AI answers:</b> Generative AI can make mistakes! Never paste sensitive passwords or personal data into prompts.</div>
+</section>
+
+<section id="install"><h2><span class="n">2</span>Install and run your first question</h2>
+<div class="why"><b>Why?</b> The command-line assistant is optional, so you install one package first to get the <code>c</code> command.</div>
+<p>Supported on <b>RHEL 10.0</b> (and RHEL 9.6+) on a registered system:</p>
+<pre class="term"><span class="p"># </span>dnf install command-line-assistant
+<span class="o">...Complete!</span>
+
+<span class="p">$ </span>c chat "How do I list running services?"
+<span class="o">⁺₊+ Asking RHEL Lightspeed</span>
+<span class="o">To list all running services, run:</span>
+<span class="o">  systemctl list-units --type=service --state=running</span>
+<span class="o">Always review AI-generated content prior to use.</span></pre>
+</section>
+
+<section id="modes"><h2><span class="n">3</span>Four ways to use the c command</h2>
+<div class="why"><b>Why?</b> Giving the assistant real logs or file contents makes its answers much more accurate than asking general questions.</div>
+<div class="tblwrap"><table><tr><th>Mode</th><th>Command example</th><th>When to use it</th></tr><tr><td><b>1. Direct question</b></td><td><code>c chat "How do I check sshd status?"</code></td><td>Quick one-off syntax or concept help</td></tr><tr><td><b>2. Interactive chat</b></td><td><code>c chat --interactive</code></td><td>Multi-step back-and-forth troubleshooting (exit with <code>.exit</code> or <code>Ctrl+C</code>)</td></tr><tr><td><b>3. Pipe command output</b></td><td><code>sudo journalctl -u httpd --since "1 hour ago" | c chat "Why did it fail?"</code></td><td>Ask AI to explain errors from <code>journalctl</code>, <code>ps</code>, <code>top -b -n 1</code>, or <code>cat</code></td></tr><tr><td><b>4. Attach a file (<code>-a</code>)</b></td><td><code>c chat -a /var/log/boot.log "Why was boot slow?"</code></td><td>Send a log or config file directly without using <code>cat</code> and a pipe</td></tr></table></div>
+<h3>Example: Finding a memory leak by piping ps</h3>
+<pre class="term"><span class="p">$ </span>ps aux --sort=-%mem | head -n 20 | c chat "Is there a possible memory leak in these processes?"</pre>
+<h3>Example: Interactive session</h3>
+<pre class="term"><span class="p">$ </span>c chat --interactive
+<span class="o">Welcome to the interactive mode for command line assistant!</span>
+<span class="o">To exit, press Ctrl + C or type '.exit'.</span>
+<span class="o">&gt;&gt;&gt; How do I open port 8080 in firewalld?</span>
+<span class="o">...</span>
+<span class="o">&gt;&gt;&gt; .exit</span></pre>
+</section>
+
+<section id="lab"><h2><span class="n">4</span>Guided Exercise: Fix a broken Apache (httpd) server</h2>
+<div class="why"><b>Why?</b> Seeing a real troubleshooting workflow shows both how helpful AI is and why you must verify its output!</div>
+<div class="goal"><b>Goal:</b> Start <code>httpd</code>, see it fail, pipe its status to <code>c chat</code>, fix the typo in <code>/etc/httpd/conf/httpd.conf</code>, and restart it.</div>
+<ol class="steps">
+<li><span>Start the lab and SSH to servera: <code>lab start lightspeed-assistant</code> then <code>ssh servera</code></span></li>
+<li><span>Install the assistant: <code>sudo dnf install command-line-assistant</code></span></li>
+<li><span>Try starting Apache: <code>sudo systemctl start httpd</code> &rarr; fails!</span></li>
+<li><span>Pipe the status into Lightspeed: <code>sudo systemctl status httpd.service | c chat "Check the logs, help me fix the issue"</code></span></li>
+<li><span>Review the AI output carefully! Spot the typo on line 47 (<code>Lissten</code> instead of <code>Listen</code>).</span></li>
+<li><span>Fix line 47 with <code>sed</code>: <code>sudo sed -i '47s/Lissten/Listen/' /etc/httpd/conf/httpd.conf</code></span></li>
+<li><span>Restart and verify: <code>sudo systemctl restart httpd</code> &amp;&amp; <code>sudo systemctl status httpd</code></span></li>
+</ol>
+<div class="warn"><b>Real-world correction (Catch the AI hallucination!)</b>In the official workbook exercise, the AI actually misread the typo <code>Lissten</code> as <code>Lislisten</code> and even invented a fake directive (<code>ExportListen</code>)! If you blindly copy-pasted that, <code>httpd</code> would stay broken. <b>Lesson:</b> Always inspect the real file (e.g., <code>sed -n '47p' /etc/httpd/conf/httpd.conf</code>) before applying an AI fix!</div>
+</section>
+
+<section id="interview"><h2><span class="n">5</span>Interview &amp; Review Q&amp;A</h2>
+<details><summary>What package provides the RHEL Lightspeed command-line assistant?</summary><div class="ans"><code>command-line-assistant</code>, which installs the <code>c</code> command.</div></details>
+<details><summary>Can RHEL Lightspeed automatically read my server's RAM or log files?</summary><div class="ans">No! It cannot see your local system unless you explicitly pipe command output (<code>| c chat "..."</code>) or attach a file (<code>c chat -a FILE "..."</code>).</div></details>
+<details><summary>Does RHEL Lightspeed work offline?</summary><div class="ans">No, it requires internet access and an active Red Hat subscription because the IBM Granite LLM runs as SaaS on IBM watsonx AI.</div></details>
+<details><summary>How do you start a multi-turn conversation and exit it?</summary><div class="ans">Run <code>c chat --interactive</code>. Exit with <code>.exit</code> or <code>Ctrl+C</code>.</div></details>
+</section>
+
+<section id="cheat"><h2><span class="n">6</span>All commands in one list</h2>
+<div class="tblwrap"><table class="cmdtable"><tr><th>Command</th><th>Use</th></tr><tr><td><code>sudo dnf install command-line-assistant</code></td><td>Install the RHEL Lightspeed CLI tool</td></tr><tr><td><code>c chat "question"</code></td><td>Ask a single natural-language question</td></tr><tr><td><code>c chat --interactive</code></td><td>Start a multi-turn chat (type <code>.exit</code> to quit)</td></tr><tr><td><code>CMD | c chat "question"</code></td><td>Pipe command output (logs, ps, top) for AI analysis</td></tr><tr><td><code>c chat -a FILE "question"</code></td><td>Attach a file (<code>--attachment</code>) directly for analysis</td></tr><tr><td><code>man c</code></td><td>Read the local manual page for the <code>c</code> command</td></tr></table></div>
+</section>
+
+<section id="quiz"><h2><span class="n">7</span>Quiz: test yourself</h2>
+<p class="lead">8 multiple-choice questions on RHEL Lightspeed.</p>
+<div class="qbar"><span id="prog">Answered: 0 / 8</span><span id="sc">Correct: 0</span><button class="btn" id="rs" type="button">Restart quiz</button></div>
+<div id="qs"></div><div id="result" role="status"></div>
+</section>
+
+<footer>RH124 &middot; Chapter 5 &middot; Getting AI-assisted Help with RHEL Lightspeed</footer></div>
+<script>
+const Q=[{"q": "Which package installs the RHEL Lightspeed command-line assistant?", "o": ["rhel-ai", "command-line-assistant", "lightspeed-cli", "watsonx-client"], "a": 1, "e": "Install command-line-assistant via dnf; it provides the c command."}, {"q": "What is the primary command to ask RHEL Lightspeed a question?", "o": ["ai ask", "lightspeed chat", "c chat", "rhel-help"], "a": 2, "e": "Use c chat \"your question\"."}, {"q": "Which option attaches a file directly to a <code>c chat</code> prompt?", "o": ["-f", "-a (or --attachment)", "-i", "-p"], "a": 1, "e": "c chat -a /var/log/boot.log \"Why was boot slow?\""}, {"q": "How do you start a back-and-forth conversation with the assistant?", "o": ["c chat --loop", "c chat --interactive", "c shell", "c talk"], "a": 1, "e": "c chat --interactive opens a >>> prompt; type .exit or Ctrl+C to leave."}, {"q": "Can the command-line assistant automatically inspect your server's free memory?", "o": ["Yes, always", "Only as root", "No, it cannot access your system unless you pipe or attach data", "Yes, if SELinux is disabled"], "a": 2, "e": "It has no direct access to your machine; it only sees what you send it."}, {"q": "Which AI platform and model power RHEL Lightspeed?", "o": ["IBM watsonx AI with IBM Granite LLM", "Local Bash scripts only", "Firefox browser", "Podman containers"], "a": 0, "e": "It is hosted externally on IBM watsonx AI using the IBM Granite LLM."}, {"q": "What must you ALWAYS do before running a command suggested by RHEL Lightspeed?", "o": ["Reboot the server", "Review and verify the AI-generated output", "Disable the firewall", "Unregister the system"], "a": 1, "e": "Generative AI can make typos or inaccurate suggestions; always verify first."}, {"q": "Which command sends the last hour of httpd logs to Lightspeed?", "o": ["journalctl -u httpd --since \"1 hour ago\" | c chat \"Explain these errors\"", "c chat httpd.log", "dnf logs httpd | c", "systemctl c httpd"], "a": 0, "e": "Piping journalctl output into c chat gives the AI exact context."}];
+
+const N=Q.length,qs=document.getElementById("qs"),prog=document.getElementById("prog"),sc=document.getElementById("sc"),res=document.getElementById("result");
+let done=0,good=0;
+function build(){
+ qs.innerHTML="";done=0;good=0;res.style.display="none";upd();
+ Q.forEach((it,i)=>{
+  const c=document.createElement("div");c.className="qcard";
+  const h=document.createElement("h3");h.innerHTML="<span>Q"+(i+1)+".</span>"+it.q;c.appendChild(h);
+  const ex=document.createElement("div");ex.className="exp";
+  const bs=[];
+  it.o.forEach((t,j)=>{
+   const b=document.createElement("button");b.type="button";b.className="opt";b.textContent=t;
+   b.onclick=()=>{
+    bs.forEach(x=>x.disabled=true);
+    bs[it.a].classList.add("right");
+    if(j===it.a){good++;ex.innerHTML="<b>Right.</b> "+it.e}else{b.classList.add("wrong");ex.innerHTML="<b>Not quite.</b> "+it.e}
+    ex.classList.add("show");done++;upd();
+    if(done===N)finish();
+   };
+   bs.push(b);c.appendChild(b);
+  });
+  c.appendChild(ex);qs.appendChild(c);
+ });
+}
+function upd(){prog.textContent="Answered: "+done+" / "+N;sc.textContent="Correct: "+good}
+function finish(){
+ const p=Math.round(good*100/N);
+ let m=p>=85?"Great work. You know this chapter.":p>=60?"Good. Read the questions you missed again.":"Read the chapter once more, then retry.";
+ res.innerHTML="<b>Final score: "+good+" / "+N+" ("+p+"%)</b><br>"+m;
+ res.style.display="block";res.scrollIntoView({behavior:"smooth",block:"center"});
+}
+document.getElementById("rs").onclick=()=>{build();document.getElementById("quiz").scrollIntoView({behavior:"smooth"})};
+build();
+
+</script></body></html>

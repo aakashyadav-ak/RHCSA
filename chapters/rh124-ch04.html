@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RH124 Ch04: Registering Systems for Red Hat Support</title>
+<style>
+:root{--bg:#eef2f5;--card:#fff;--ink:#12263a;--mute:#5d6f80;--line:#d5dde4;--track:#c3cfda;--ok:#12805c;--accent:#0f7b8a;--c:#0e8aa3;--c-soft:#e1f3f7;--warn:#b4570a;--warn-soft:#fdf0e1;--tip:#12805c;--tip-soft:#e2f4ec;--bad:#b3261e;--bad-soft:#fbe9e7;--mark:#fff0a8;--term:#0f1b27;--term-ink:#d7e3ee;--term-p:#6fd3a0;--term-o:#8da0b1;--term-c:#e6b455;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1822;--card:#16232f;--ink:#e8eef3;--mute:#8da0b1;--line:#27394a;--track:#33485b;--ok:#3cc790;--accent:#4fc3d2;--c:#4fc3d2;--c-soft:#132f38;--warn:#f0a35a;--warn-soft:#33261a;--tip:#3cc790;--tip-soft:#15302a;--bad:#f2867f;--bad-soft:#3a1d1b;--mark:#5a4a10;--term:#08111a;--term-ink:#d7e3ee;--term-p:#6fd3a0;--term-o:#8da0b1;--term-c:#e6b455;color-scheme:dark}}
+:root{--hero-bg:#12263a;--hero-text:#f3f6f8;--hero-mute:#b9c7d3}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",system-ui,sans-serif;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:32px 32px;background-attachment:fixed}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 72px}
+h1,h2,h3{font-family:Rockwell,"Roboto Slab",Georgia,serif;margin:0;line-height:1.25}
+a{color:var(--accent);font-weight:600}
+.back{display:inline-block;margin-bottom:12px;font-size:14px}
+.hero{background:var(--hero-bg);color:var(--hero-text);border-radius:18px;padding:28px}
+.hero small{color:var(--hero-mute);font-size:13px;letter-spacing:.04em}
+.hero h1{font-size:clamp(26px,4vw,38px);margin:6px 0 8px}
+.hero p{margin:0;color:var(--hero-mute);max-width:65ch}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}
+.toc a{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:5px 13px;font-size:13.5px;text-decoration:none;color:var(--ink);font-weight:500}
+.toc a:hover{border-color:var(--c);color:var(--c)}
+.toc a.ex{border-style:dashed}
+section{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:14px;padding:22px 24px;margin:22px 0}
+section.extra{border-top-style:dashed;border-top-color:var(--mute)}
+section.extra h2 .n{color:var(--mute)}
+section h2{font-size:23px;margin-bottom:4px}
+section h2 .n{color:var(--c);margin-right:8px}
+.tag{display:inline-block;font:600 12px "Segoe UI",system-ui,sans-serif;border:1px dashed var(--mute);color:var(--mute);border-radius:20px;padding:1px 10px;margin-left:8px;vertical-align:middle}
+section h3{font-size:17px;margin:22px 0 6px;color:var(--c)}
+.lead{color:var(--mute);margin:0 0 10px}
+.why{margin:10px 0 14px;padding:8px 14px;border-left:5px solid var(--accent);background:var(--bg);border-radius:0 10px 10px 0;font-size:15px}
+.why b{color:var(--accent)}
+p{margin:8px 0}
+mark,.k{background:var(--mark);color:inherit;border-radius:4px;padding:0 4px;font-weight:600}
+code{font-family:Consolas,"Cascadia Mono",monospace;font-size:.92em;background:var(--c-soft);border-radius:5px;padding:1px 6px}
+pre.term{background:var(--term);color:var(--term-ink);border-radius:10px;padding:14px 16px;overflow-x:auto;font:13.5px/1.55 Consolas,"Cascadia Mono",monospace;margin:10px 0;white-space:pre}
+pre.term .p{color:var(--term-p)}
+pre.term .o{color:var(--term-o)}
+pre.term .c{color:var(--term-c)}
+.file{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:10px 0}
+.file>b{display:block;background:var(--c-soft);padding:6px 14px;font-size:13.5px;font-family:Consolas,monospace}
+.file pre{margin:0;padding:12px 16px;background:var(--term);color:var(--term-ink);font:13.5px/1.6 Consolas,"Cascadia Mono",monospace;overflow-x:auto}
+.file .add{color:var(--term-p);font-weight:700}
+.note,.warn,.tip{border-radius:10px;padding:10px 14px;margin:12px 0;border-left:5px solid;font-size:15px}
+.note{background:var(--c-soft);border-color:var(--c)}
+.warn{background:var(--warn-soft);border-color:var(--warn)}
+.tip{background:var(--tip-soft);border-color:var(--tip)}
+.note b,.warn b,.tip b{display:block;margin-bottom:2px}
+.tblwrap{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:480px}
+th,td{border:1px solid var(--line);padding:8px 11px;text-align:left;vertical-align:top}
+th{background:var(--c-soft)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin:12px 0}
+.box{border:1px solid var(--line);border-top:4px solid var(--c);border-radius:12px;padding:12px 16px}
+.box h3{margin:0 0 6px}
+.box ul{margin:6px 0 0;padding-left:20px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:10px 0}
+.steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;padding:6px 0}
+.steps li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font:700 14px Rockwell,Georgia,serif;margin-top:1px}
+.steps li>span{flex:1}
+svg.dg{width:100%;height:auto;display:block;margin:14px 0}
+svg.dg text{font-family:"Segoe UI",system-ui,sans-serif;fill:var(--ink);font-size:15px}
+svg.dg .sm{font-size:13px;fill:var(--mute)}
+svg.dg .bd{font-weight:700}
+svg.dg .bx{fill:var(--card);stroke:var(--c);stroke-width:2}
+svg.dg .bs{fill:var(--c-soft);stroke:var(--c);stroke-width:1.5}
+svg.dg .wn{fill:var(--warn-soft);stroke:var(--warn);stroke-width:1.5}
+svg.dg .ok{fill:var(--tip-soft);stroke:var(--tip);stroke-width:1.5}
+svg.dg .ar{stroke:var(--mute);stroke-width:2;fill:none}
+svg.dg .ah{fill:var(--mute)}
+.cmdtable td:first-child{white-space:nowrap}
+.qbar{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between;background:var(--c-soft);border-radius:10px;padding:10px 14px;margin:12px 0;font-weight:600}
+.qcard{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:14px 0;background:var(--card)}
+.qcard h3{margin:0 0 10px;font-size:16px;color:var(--ink)}
+.qcard h3 span{color:var(--c);margin-right:6px}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;padding:9px 13px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--c)}
+.opt:disabled{cursor:default}
+.opt.right{background:var(--tip-soft);border-color:var(--tip);font-weight:600}
+.opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.exp{display:none;margin-top:8px;padding:8px 12px;border-radius:8px;background:var(--c-soft);font-size:14.5px}
+.exp.show{display:block}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 16px;font:inherit;cursor:pointer}
+.btn:hover{border-color:var(--c)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#result{display:none;margin:14px 0;padding:14px 16px;border-radius:12px;border:2px solid var(--c);background:var(--card);font-size:17px}
+footer{text-align:center;color:var(--mute);font-size:13px;margin-top:30px}
+@media(max-width:560px){section{padding:16px 14px}}
+details{border:1px solid var(--line);border-radius:10px;margin:8px 0;background:var(--card)}
+summary{cursor:pointer;padding:9px 14px;font-weight:600}
+details[open] summary{border-bottom:1px solid var(--line);color:var(--c)}
+details .ans{padding:6px 14px 10px}
+.goal{border:1px dashed var(--c);border-radius:10px;padding:8px 14px;margin:10px 0;background:var(--c-soft)}
+</style></head>
+<body><div class="wrap">
+<a class="back" href="../rhcsa-dashboard.html">&larr; Back to dashboard</a>
+<header class="hero"><small>RH124 &middot; CHAPTER 4 &middot; RHEL 10</small><h1>Registering Systems for Red Hat Support</h1><p>Link your RHEL 10 server to Red Hat using <mark>rhc</mark>, <mark>subscription-manager</mark>, or the Web Console to unlock software updates, security patches, and Red Hat Insights.</p></header>
+<nav class="toc" aria-label="Chapter sections"><a href="#why">Why register</a><a href="#rhc">rhc tool</a><a href="#submgr">subscription-manager</a><a href="#syspurpose">System purpose & GUI</a><a href="#certs">Certificates</a><a href="#interview">Interview Q&A</a><a href="#cheat">Commands list</a><a href="#quiz">Quiz</a></nav>
+
+<section id="why"><h2><span class="n">1</span>Why register a RHEL system?</h2>
+<div class="why"><b>Why?</b> Without registration, your RHEL server cannot download official software updates, security patches, or get Red Hat support.</div>
+<p>Red Hat Enterprise Linux (RHEL) is open source, so you do not pay a license fee for the software itself. Instead, you buy a <b>subscription</b>. Registering your machine links it to your Red Hat account and unlocks the <b>Red Hat Content Delivery Network (CDN)</b>.</p>
+<svg class="dg" viewBox="0 0 900 220" role="img" aria-label="How RHEL registration connects your server to Red Hat CDN and Hybrid Cloud Console">
+<defs><marker id="a4" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+<rect class="bs" x="20" y="65" width="210" height="90" rx="12"/><text class="bd" x="125" y="103" text-anchor="middle">Your RHEL 10 Server</text><text class="sm" x="125" y="126" text-anchor="middle">rhc / subscription-manager</text>
+<line class="ar" x1="232" y1="90" x2="328" y2="55" marker-end="url(#a4)"/>
+<line class="ar" x1="232" y1="110" x2="328" y2="110" marker-end="url(#a4)"/>
+<line class="ar" x1="232" y1="130" x2="328" y2="165" marker-end="url(#a4)"/>
+<rect class="ok" x="330" y="20" width="250" height="54" rx="10"/><text class="bd" x="455" y="45" text-anchor="middle">Red Hat CDN</text><text class="sm" x="455" y="64" text-anchor="middle">Updates, security patches, RPMs</text>
+<rect class="wn" x="330" y="83" width="250" height="54" rx="10"/><text class="bd" x="455" y="108" text-anchor="middle">Red Hat Insights</text><text class="sm" x="455" y="127" text-anchor="middle">Health checks &amp; risk warnings</text>
+<rect class="bx" x="330" y="146" width="250" height="54" rx="10"/><text class="bd" x="455" y="171" text-anchor="middle">Hybrid Cloud Console</text><text class="sm" x="455" y="190" text-anchor="middle">console.redhat.com (inventory)</text>
+<rect class="bs" x="630" y="55" width="245" height="110" rx="12"/><text class="bd" x="752" y="90" text-anchor="middle">Simple Content Access</text><text class="sm" x="752" y="114" text-anchor="middle">1 step: register only!</text><text class="sm" x="752" y="136" text-anchor="middle">No per-server attach needed</text>
+<line class="ar" x1="582" y1="110" x2="628" y2="110" marker-end="url(#a4)"/>
+</svg>
+<div class="tip"><b>RHEL 10 Update: Simple Content Access (SCA)</b>In older RHEL 7/8 guides, you had to run two steps: <code>register</code> AND <code>attach --auto</code>. Starting in 2024 and in <b>RHEL 10</b>, Red Hat uses <b>Simple Content Access (SCA)</b>. Subscriptions are checked at the <b>organization level</b>, so attaching per machine is gone! Subscription management also moved from <code>access.redhat.com</code> to <code>console.redhat.com</code> (Red Hat Hybrid Cloud Console).</div>
+</section>
+
+<section id="rhc"><h2><span class="n">2</span>Preferred tool: rhc (Remote Host Configuration)</h2>
+<div class="why"><b>Why?</b> <code>rhc</code> is Red Hat's newest and preferred tool (RHEL 8.8+ and RHEL 10). One command connects repos, Insights, and remote management together.</div>
+<p>When you run <code>rhc connect</code> as root, it turns on <b>three features</b> by default:</p>
+<div class="tblwrap"><table><tr><th>Feature</th><th>What it turns on</th></tr><tr><td><code>content</code></td><td>Access to official Red Hat RPM repositories (BaseOS, AppStream)</td></tr><tr><td><code>analytics</code></td><td>Connects the server to <b>Red Hat Insights</b> for health checks</td></tr><tr><td><code>remote-management</code></td><td>Starts the <code>yggdrasil</code> service so you can fix issues from Hybrid Cloud Console</td></tr></table></div>
+<h3>Register with username and password</h3>
+<pre class="term"><span class="p"># </span>rhc connect
+<span class="o">Connecting host.example.com to Red Hat.</span>
+<span class="o">Features preferences: [✓]content, [✓]analytics, [✓]remote-management</span>
+<span class="o">Username: red-hat-username</span>
+<span class="o">Password:</span>
+<span class="o">[✓] Connected to Red Hat Subscription Management</span>
+<span class="o">[✓] Content ... Red Hat repository file generated</span>
+<span class="o">[✓] Analytics ... Connected to Red Hat Insights</span>
+<span class="o">[✓] Remote Management ... Activated the yggdrasil service</span>
+<span class="o">Successfully connected to Red Hat!</span></pre>
+<h3>Register for repos ONLY (without Insights)</h3>
+<pre class="term"><span class="p"># </span>rhc connect --disable-feature=analytics,remote-management
+<span class="o">[✓] Connected to Red Hat Subscription Management</span>
+<span class="o">[✓] Content ... Red Hat repository file generated</span>
+<span class="o">[ ] Analytics ... Connecting to Red Hat Insights disabled</span></pre>
+<h3>Register with an Activation Key (safer &amp; automated)</h3>
+<p>Typing your personal password on 50 servers is slow and risky. Instead, create an <b>Activation Key</b> in <code>console.redhat.com</code> (Insights for RHEL &rarr; Inventory &rarr; System Configuration &rarr; Activation Keys). You need two things: the <b>key name</b> and your numeric <b>Organization ID</b>.</p>
+<pre class="term"><span class="p"># </span>rhc connect --activation-key=my-rhel10-key --organization=12345678
+<span class="o">Successfully connected to Red Hat!</span></pre>
+<h3>Unregister a system with rhc</h3>
+<pre class="term"><span class="p"># </span>rhc disconnect
+<span class="o">[✓] Deactivated the yggdrasil service</span>
+<span class="o">[✓] Disconnected from Red Hat Insights</span>
+<span class="o">[✓] Disconnected from Red Hat Subscription Management</span></pre>
+</section>
+
+<section id="submgr"><h2><span class="n">3</span>Classic tool: subscription-manager</h2>
+<div class="why"><b>Why?</b> <code>subscription-manager</code> still works in RHEL 10 and is great when you want repo access only, or need to manage system purpose tags.</div>
+<pre class="term"><span class="p"># </span>subscription-manager register
+<span class="o">Username: red-hat-username</span>
+<span class="o">Password:</span>
+<span class="o">The system has been registered with ID: 686c73e1-3780...</span>
+
+<span class="c"># Or with an activation key (no password needed):</span>
+<span class="p"># </span>subscription-manager register --activationkey my-key --org 12345678
+
+<span class="c"># Check registration status:</span>
+<span class="p"># </span>subscription-manager status
+<span class="o">Overall Status: Registered</span>
+
+<span class="c"># Unregister:</span>
+<span class="p"># </span>subscription-manager unregister
+<span class="o">System has been unregistered.</span></pre>
+<div class="note"><b>Connecting to Red Hat Insights separately</b><code>subscription-manager</code> does <b>not</b> enable Red Hat Insights automatically. After registering, run:<pre class="term"><span class="p"># </span>insights-client --register</pre></div>
+<h3>Comparing rhc vs subscription-manager</h3>
+<div class="tblwrap"><table><tr><th>Feature</th><th><code>rhc</code> (Preferred)</th><th><code>subscription-manager</code></th></tr><tr><td>Registers for RPM repos</td><td>Yes</td><td>Yes</td></tr><tr><td>Connects Red Hat Insights</td><td>Yes (automatic)</td><td>No (run <code>insights-client --register</code>)</td></tr><tr><td>Remote management (<code>yggdrasil</code>)</td><td>Yes (automatic)</td><td>No</td></tr><tr><td>Works on RHEL 8.7 or older</td><td>No (RHEL 8.8+ only)</td><td>Yes</td></tr><tr><td>Unregister command</td><td><code>rhc disconnect</code></td><td><code>subscription-manager unregister</code></td></tr></table></div>
+</section>
+
+<section id="syspurpose"><h2><span class="n">4</span>System Purpose &amp; GUI / Installer methods</h2>
+<div class="why"><b>Why?</b> Tagging servers by role, SLA, and usage helps big teams filter hundreds of machines in the Hybrid Cloud Console.</div>
+<p><b>System Purpose</b> is an optional label set on a server. You can set three attributes:</p>
+<div class="tblwrap"><table><tr><th>Attribute</th><th>Allowed values</th><th>Example command</th></tr><tr><td><b>Role</b></td><td>Red Hat Enterprise Linux Server, Workstation, Compute Node</td><td><code>subscription-manager syspurpose role --set 'Red Hat Enterprise Linux Server'</code></td></tr><tr><td><b>Service-Level (SLA)</b></td><td>Premium, Standard, Self-Support</td><td><code>subscription-manager syspurpose service-level --set 'Premium'</code></td></tr><tr><td><b>Usage</b></td><td>Production, Development/Test, Disaster Recovery</td><td><code>subscription-manager syspurpose usage --set 'Development/Test'</code></td></tr></table></div>
+<p>To see allowed values for any attribute, add <code>--list</code> (for example: <code>subscription-manager syspurpose usage --list</code>).</p>
+<h3>Other ways to register</h3>
+<div class="two">
+<div class="box"><h3>RHEL Web Console (Cockpit)</h3><ul><li>Open <code>https://server:9090</code> as a privileged user.</li><li>Click <b>Subscriptions</b> in the left menu.</li><li>Click <b>Register</b>, choose Account or Activation Key.</li><li>Insights is checked by default.</li></ul></div>
+<div class="box"><h3>During Installation (Anaconda / Kickstart)</h3><ul><li>In the graphical installer, click <b>Connect to Red Hat</b> before starting installation.</li><li>For automated installs, use the <code>rhsm</code> Kickstart command (requires an activation key + org ID).</li></ul></div>
+</div>
+</section>
+
+<section id="certs"><h2><span class="n">5</span>Identity Certificates (/etc/pki)</h2>
+<div class="why"><b>Why?</b> When a server registers, Red Hat gives it digital certificates. Knowing where they live helps you troubleshoot repo errors.</div>
+<svg class="dg" viewBox="0 0 900 175" role="img" aria-label="Three certificate directories under /etc/pki">
+<rect class="bs" x="20" y="25" width="265" height="125" rx="12"/><text class="bd" x="152" y="58" text-anchor="middle">/etc/pki/product-default/</text><text class="sm" x="152" y="88" text-anchor="middle">What is installed?</text><text class="sm" x="152" y="112" text-anchor="middle">Identifies installed Red Hat</text><text class="sm" x="152" y="132" text-anchor="middle">products (e.g. 486.pem)</text>
+<rect class="ok" x="317" y="25" width="265" height="125" rx="12"/><text class="bd" x="450" y="58" text-anchor="middle">/etc/pki/consumer/</text><text class="sm" x="450" y="88" text-anchor="middle">Who is this machine?</text><text class="sm" x="450" y="112" text-anchor="middle">Unique identity cert &amp; key</text><text class="sm" x="450" y="132" text-anchor="middle">for this registered host</text>
+<rect class="wn" x="615" y="25" width="265" height="125" rx="12"/><text class="bd" x="747" y="58" text-anchor="middle">/etc/pki/entitlement/</text><text class="sm" x="747" y="88" text-anchor="middle">What can it download?</text><text class="sm" x="747" y="112" text-anchor="middle">Authenticates the host to</text><text class="sm" x="747" y="132" text-anchor="middle">Red Hat CDN repositories</text>
+</svg>
+<p>Inspect any certificate in human-readable form using <code>rct cat-cert</code>:</p>
+<pre class="term"><span class="p"># </span>rct cat-cert /etc/pki/product-default/486.pem
+<span class="o">Product Certificate</span>
+<span class="o">  Path: /etc/pki/product-default/486.pem</span>
+<span class="o">  Subject: CN: Red Hat Product ID [...]</span></pre>
+</section>
+
+<section id="interview"><h2><span class="n">6</span>Interview &amp; Exam Q&amp;A</h2>
+<div class="why"><b>Why?</b> Quick review of the most asked registration questions. Click each question to check your answer.</div>
+<details><summary>What is Simple Content Access (SCA)?</summary><div class="ans">Red Hat's subscription model where subscriptions are tracked at the organization level instead of attaching a pool to each individual machine. You just register and immediately get repo access.</div></details>
+<details><summary>What is the difference between rhc connect and subscription-manager register?</summary><div class="ans"><code>rhc connect</code> is the preferred RHEL 10 tool that enables repos, Red Hat Insights, and remote management (<code>yggdrasil</code>) in one command. <code>subscription-manager register</code> only registers for repos (you must run <code>insights-client --register</code> separately for Insights).</div></details>
+<details><summary>Why use an activation key instead of username and password?</summary><div class="ans">It is safer (you don't expose personal credentials) and allows automated registration of many servers with pre-set repos and system purpose.</div></details>
+<details><summary>Which directory stores certificates for installed Red Hat products?</summary><div class="ans"><code>/etc/pki/product-default/</code>. Use <code>rct cat-cert</code> to read them.</div></details>
+<details><summary>How do you unregister a system?</summary><div class="ans">Run <code>rhc disconnect</code> (if registered with rhc) or <code>subscription-manager unregister</code>.</div></details>
+</section>
+
+<section id="cheat"><h2><span class="n">7</span>All commands in one list</h2>
+<div class="tblwrap"><table class="cmdtable"><tr><th>Command</th><th>Use</th></tr><tr><td><code>rhc connect</code></td><td>Register system + enable repos, Insights, and remote management</td></tr><tr><td><code>rhc connect --disable-feature=analytics,remote-management</code></td><td>Register for repos only using rhc</td></tr><tr><td><code>rhc connect --activation-key=KEY --organization=ORG</code></td><td>Register automatically with an activation key</td></tr><tr><td><code>rhc disconnect</code></td><td>Unregister from RHSM, Insights, and yggdrasil</td></tr><tr><td><code>subscription-manager register</code></td><td>Register using username/password (repos only)</td></tr><tr><td><code>subscription-manager register --activationkey KEY --org ORG</code></td><td>Register with activation key via subscription-manager</td></tr><tr><td><code>subscription-manager status</code></td><td>Check if the machine is registered</td></tr><tr><td><code>subscription-manager unregister</code></td><td>Unregister the system</td></tr><tr><td><code>insights-client --register</code></td><td>Connect a registered system to Red Hat Insights</td></tr><tr><td><code>subscription-manager syspurpose role --set '...'</code></td><td>Set system purpose (role, service-level, or usage)</td></tr><tr><td><code>rct cat-cert /etc/pki/product-default/*.pem</code></td><td>Inspect a Red Hat identity certificate</td></tr></table></div>
+</section>
+
+<section id="quiz"><h2><span class="n">8</span>Quiz: test yourself</h2>
+<p class="lead">10 multiple-choice questions based on RHEL 10 RH124 Chapter 4.</p>
+<div class="qbar"><span id="prog">Answered: 0 / 10</span><span id="sc">Correct: 0</span><button class="btn" id="rs" type="button">Restart quiz</button></div>
+<div id="qs"></div><div id="result" role="status"></div>
+</section>
+
+<footer>RH124 &middot; Chapter 4 &middot; Registering Systems for Red Hat Support</footer></div>
+<script>
+const Q=[{"q": "What is the main purpose of registering a RHEL system?", "o": ["To get free training courses", "To access Red Hat software updates, security patches, Insights, and support", "To back up files to Red Hat servers", "To unlock root login"], "a": 1, "e": "Registration links the server to Red Hat CDN for updates, patches, and support."}, {"q": "How does Simple Content Access (SCA) make registration easier?", "o": ["It removes the need for a Red Hat account", "It removes the need to attach subscriptions to each individual server", "It disables security updates", "It replaces dnf"], "a": 1, "e": "With SCA, subscriptions are enforced at the organization level, so registration is one step."}, {"q": "Which three features does <code>rhc connect</code> enable by default?", "o": ["ssh, firewall, selinux", "content, analytics, remote-management", "baseos, appstream, epel", "cockpit, podman, flatpak"], "a": 1, "e": "rhc connect enables content (repos), analytics (Insights), and remote-management (yggdrasil)."}, {"q": "You want to register 30 servers automatically without typing your password. What should you use?", "o": ["rhc connect with an activation key and organization ID", "insights-client --password", "dnf register", "ssh-keygen"], "a": 0, "e": "Activation keys let you register securely without personal credentials."}, {"q": "You registered with <code>subscription-manager register</code>. How do you enable Red Hat Insights next?", "o": ["subscription-manager insights", "insights-client --register", "dnf enable insights", "rhc status"], "a": 1, "e": "subscription-manager does not enable Insights; run insights-client --register."}, {"q": "Which command unregisters a system that was connected with <code>rhc</code>?", "o": ["rhc unregister", "rhc remove", "rhc disconnect", "rhc stop"], "a": 2, "e": "rhc disconnect stops yggdrasil and disconnects from Insights and RHSM."}, {"q": "Which of these is a valid Service-Level Agreement (SLA) for <code>syspurpose</code>?", "o": ["Enterprise", "Basic", "Premium", "Gold"], "a": 2, "e": "Valid SLAs are Premium, Standard, and Self-Support."}, {"q": "Which directory stores certificates that identify the installed Red Hat products?", "o": ["/etc/pki/consumer", "/etc/pki/entitlement", "/etc/pki/product-default", "/etc/pki/subscription"], "a": 2, "e": "/etc/pki/product-default identifies installed products; consumer identifies the host; entitlement authenticates to repos."}, {"q": "Which command displays the details inside a Red Hat certificate file?", "o": ["rct cat-cert FILE", "rpm -qi FILE", "cat-cert FILE", "rhc inspect FILE"], "a": 0, "e": "rct cat-cert prints Red Hat certificate details in readable format."}, {"q": "Where are Red Hat subscription inventories and activation keys managed now?", "o": ["Red Hat Hybrid Cloud Console (console.redhat.com)", "Only inside /etc/fstab", "Inside flatpak remotes", "Only on the local server"], "a": 0, "e": "Subscription services moved to the Red Hat Hybrid Cloud Console at console.redhat.com."}];
+
+const N=Q.length,qs=document.getElementById("qs"),prog=document.getElementById("prog"),sc=document.getElementById("sc"),res=document.getElementById("result");
+let done=0,good=0;
+function build(){
+ qs.innerHTML="";done=0;good=0;res.style.display="none";upd();
+ Q.forEach((it,i)=>{
+  const c=document.createElement("div");c.className="qcard";
+  const h=document.createElement("h3");h.innerHTML="<span>Q"+(i+1)+".</span>"+it.q;c.appendChild(h);
+  const ex=document.createElement("div");ex.className="exp";
+  const bs=[];
+  it.o.forEach((t,j)=>{
+   const b=document.createElement("button");b.type="button";b.className="opt";b.textContent=t;
+   b.onclick=()=>{
+    bs.forEach(x=>x.disabled=true);
+    bs[it.a].classList.add("right");
+    if(j===it.a){good++;ex.innerHTML="<b>Right.</b> "+it.e}else{b.classList.add("wrong");ex.innerHTML="<b>Not quite.</b> "+it.e}
+    ex.classList.add("show");done++;upd();
+    if(done===N)finish();
+   };
+   bs.push(b);c.appendChild(b);
+  });
+  c.appendChild(ex);qs.appendChild(c);
+ });
+}
+function upd(){prog.textContent="Answered: "+done+" / "+N;sc.textContent="Correct: "+good}
+function finish(){
+ const p=Math.round(good*100/N);
+ let m=p>=85?"Great work. You know this chapter.":p>=60?"Good. Read the questions you missed again.":"Read the chapter once more, then retry.";
+ res.innerHTML="<b>Final score: "+good+" / "+N+" ("+p+"%)</b><br>"+m;
+ res.style.display="block";res.scrollIntoView({behavior:"smooth",block:"center"});
+}
+document.getElementById("rs").onclick=()=>{build();document.getElementById("quiz").scrollIntoView({behavior:"smooth"})};
+build();
+
+</script></body></html>

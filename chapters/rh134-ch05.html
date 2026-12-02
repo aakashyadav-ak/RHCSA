@@ -1,309 +1,357 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RH134 Chapter 5 – Analyzing and Storing Logs</title>
-<style>:root{--bg:#0a0e17;--card:#1a2234;--tx:#e2e8f0;--tx2:#94a3b8;--red:#ee0000;--grn:#22c55e;--yel:#eab308;--blu:#3b82f6;--pur:#a855f7;--cyn:#06b6d4;--org:#f97316;--bd:#1e293b;--bd2:#334155;--r:12px}
-*{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth}
-body{font-family:'Segoe UI',sans-serif;background:var(--bg);color:var(--tx);line-height:1.7}
-.top{position:sticky;top:0;z-index:9;background:rgba(10,14,23,.94);border-bottom:1px solid var(--bd);padding:9px 16px;display:flex;gap:8px;flex-wrap:wrap}
-.top a{color:var(--tx2);text-decoration:none;font-size:.78rem;padding:3px 10px;border:1px solid var(--bd2);border-radius:20px}
-.top a:hover,.top .b{color:var(--red);border-color:var(--red)}
-.wrap{max-width:980px;margin:0 auto;padding:24px 16px 70px}
-h1{font-size:2rem;margin:14px 0 6px}h2{font-size:1.45rem;margin:44px 0 12px;padding-left:12px;border-left:4px solid var(--red)}
-h3{font-size:1.05rem;margin:20px 0 6px;color:var(--cyn)}p{margin:7px 0}
-.card,.q{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:14px 16px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:12px 0}
-.kw{background:rgba(238,0,0,.14);color:#ff9a9a;border-radius:6px;padding:0 7px;font-weight:600}
-code{font-family:Consolas,monospace;background:#0d1423;color:#7dd3fc;padding:1px 6px;border-radius:5px;font-size:.9em}
-pre{background:#0d1423;border:1px solid var(--bd2);border-radius:var(--r);padding:12px 14px;margin:10px 0;overflow-x:auto;font:.84rem/1.6 Consolas,monospace;color:#cbd5e1}
-.c{color:#64748b}.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;margin:10px 0;font-size:.9rem}
-th,td{border:1px solid var(--bd2);padding:7px 9px;text-align:left}th{background:#111b2e;color:var(--tx2)}
-.note,.warn,.tip,.where,.sc{border-radius:var(--r);padding:12px 15px;margin:14px 0;border-left:4px solid}
-.note{background:rgba(59,130,246,.09);border-color:var(--blu)}.warn{background:rgba(249,115,22,.09);border-color:var(--org)}
-.tip{background:rgba(34,197,94,.09);border-color:var(--grn)}.where{background:rgba(238,0,0,.07);border-color:var(--red)}
-.sc{background:rgba(168,85,247,.09);border-color:var(--pur)}.where h4{color:#ff9a9a}.sc h4{color:#d8b4fe}
-.r{color:var(--grn);font-weight:700}.w{color:var(--yel);font-weight:700}.x{color:var(--red);font-weight:700}
-.flow{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;justify-content:center;align-items:stretch}
-.flow div{background:var(--card);border:1px solid var(--bd2);border-radius:var(--r);padding:8px 12px;text-align:center;font-size:.85rem}
-.flow .ar{border:0;background:none;color:var(--red);font-size:1.4rem;align-self:center;padding:0}
-.st{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
-.st div{background:var(--card);border:2px solid;border-radius:var(--r);padding:10px;text-align:center;font-size:.85rem}
-.st b{display:block;font:700 1.8rem Consolas,monospace}
-.nice{height:34px;border-radius:8px;background:linear-gradient(90deg,#ee0000,#eab308,#22c55e);margin:8px 0 2px}
-.nl{display:flex;justify-content:space-between;font:.78rem Consolas,monospace;color:var(--tx2)}
-.tree{font:.9rem/1.5 Consolas,monospace}
-.q{margin:12px 0}.q label{display:block;padding:6px 8px;border-radius:8px;cursor:pointer}.q label:hover{background:#111b2e}
-.ex{display:none;margin-top:8px;font-size:.9rem}.q.ok{border-color:var(--grn)}.q.bad{border-color:var(--red)}
-.out{text-align:center;font:700 1.2rem Consolas,monospace;margin-top:8px}
-input[type=text]{background:#0d1423;border:1px solid var(--bd2);color:var(--tx);border-radius:8px;padding:6px;font:1rem Consolas,monospace;width:70px;text-align:center}
-button{background:var(--red);color:#fff;border:0;border-radius:8px;padding:9px 22px;font-size:1rem;cursor:pointer}
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RH134 Chapter 5: Analyzing and Storing Logs</title>
+<style>
 
-.lay{border:2px solid;border-radius:var(--r);padding:8px 12px;margin:6px 0;font-size:.88rem}
-.opt{display:block;width:100%;text-align:left;background:#0d1423;color:var(--tx);border:1px solid var(--bd2);border-radius:8px;padding:8px 12px;margin:6px 0;cursor:pointer;font-size:.95rem}
-.opt:hover:not(:disabled){border-color:var(--cyn)}.opt.good{border-color:var(--grn);background:rgba(34,197,94,.18)}.opt.bad{border-color:var(--red);background:rgba(238,0,0,.18)}
-.sev{display:flex;gap:3px;margin:10px 0;flex-wrap:wrap}.sev div{flex:1;min-width:78px;text-align:center;padding:6px 2px;border-radius:8px;font-size:.78rem;color:#0a0e17;font-weight:700}
-select{background:#0d1423;color:var(--tx);border:1px solid var(--bd2);border-radius:8px;padding:6px;font-size:.95rem}
-</style></head><body>
-<div class="top"><a class="b" href="../Index.html">← Dashboard</a><a href="#a">Architecture</a><a href="#b">Syslog</a><a href="#c">Central log</a><a href="#d">Journal</a><a href="#e">Persistent</a><a href="#f">Time</a><a href="#lab">Lab</a><a href="#quiz">Quiz</a></div>
-<div class="wrap">
-<small style="color:var(--red);font-weight:700">CHAPTER 14</small>
-<h1>📜 Analyzing and Storing Logs</h1>
-<p>A <span class="kw">log</span> is the diary of a server. It records who logged in, what started or stopped, and every error. When something breaks, the log tells you <b>what, when and why</b>. Reading logs is the number one skill of a support or monitoring engineer.</p>
+:root{--bg:#eef2f5;--card:#fff;--ink:#12263a;--mute:#5d6f80;--line:#d5dde4;--track:#c3cfda;--ok:#12805c;--accent:#0f7b8a;--c:#2f6fd6;--c-soft:#e4edfb;--warn:#b4570a;--warn-soft:#fdf0e1;--tip:#12805c;--tip-soft:#e2f4ec;--bad:#b3261e;--bad-soft:#fbe9e7;--mark:#fff0a8;--term:#0f1b27;--term-ink:#d7e3ee;--term-p:#6fd3a0;--term-o:#8da0b1;--term-c:#e6b455;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1822;--card:#16232f;--ink:#e8eef3;--mute:#8da0b1;--line:#27394a;--track:#33485b;--ok:#3cc790;--accent:#4fc3d2;--c:#6b9bf0;--c-soft:#1b2d4a;--warn:#f0a35a;--warn-soft:#33261a;--tip:#3cc790;--tip-soft:#15302a;--bad:#f2867f;--bad-soft:#3a1d1b;--mark:#5a4a10;--term:#08111a;--term-ink:#d7e3ee;--term-p:#6fd3a0;--term-o:#8da0b1;--term-c:#e6b455;color-scheme:dark}}
+:root{--hero-bg:#12263a;--hero-text:#f3f6f8;--hero-mute:#b9c7d3}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",system-ui,sans-serif;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:32px 32px;background-attachment:fixed}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 72px}
+h1,h2,h3{font-family:Rockwell,"Roboto Slab",Georgia,serif;margin:0;line-height:1.25}
+a{color:var(--accent);font-weight:600}
+.back{display:inline-block;margin-bottom:12px;font-size:14px}
+.hero{background:var(--hero-bg);color:var(--hero-text);border-radius:18px;padding:28px}
+.hero small{color:var(--hero-mute);font-size:13px;letter-spacing:.04em}
+.hero h1{font-size:clamp(26px,4vw,38px);margin:6px 0 8px}
+.hero p{margin:0;color:var(--hero-mute);max-width:60ch}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}
+.toc a{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:5px 13px;font-size:13.5px;text-decoration:none;color:var(--ink);font-weight:500}
+.toc a:hover{border-color:var(--c);color:var(--c)}
+.toc a.ex{border-style:dashed}
+section{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:14px;padding:22px 24px;margin:22px 0}
+section.extra{border-top-style:dashed;border-top-color:var(--mute)}
+section.extra h2 .n{color:var(--mute)}
+section h2{font-size:23px;margin-bottom:4px}
+section h2 .n{color:var(--c);margin-right:8px}
+.tag{display:inline-block;font:600 12px "Segoe UI",system-ui,sans-serif;border:1px dashed var(--mute);color:var(--mute);border-radius:20px;padding:1px 10px;margin-left:8px;vertical-align:middle}
+section h3{font-size:17px;margin:22px 0 6px;color:var(--c)}
+.lead{color:var(--mute);margin:0 0 10px}
+.why{margin:10px 0 14px;padding:8px 14px;border-left:5px solid var(--accent);background:var(--bg);border-radius:0 10px 10px 0;font-size:15px}
+.why b{color:var(--accent)}
+p{margin:8px 0}
+mark,.k{background:var(--mark);color:inherit;border-radius:4px;padding:0 4px;font-weight:600}
+code{font-family:Consolas,"Cascadia Mono",monospace;font-size:.92em;background:var(--c-soft);border-radius:5px;padding:1px 6px}
+pre.term{background:var(--term);color:var(--term-ink);border-radius:10px;padding:14px 16px;overflow-x:auto;font:13.5px/1.55 Consolas,"Cascadia Mono",monospace;margin:10px 0;white-space:pre}
+pre.term .p{color:var(--term-p)}
+pre.term .o{color:var(--term-o)}
+pre.term .c{color:var(--term-c)}
+.file{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:10px 0}
+.file>b{display:block;background:var(--c-soft);padding:6px 14px;font-size:13.5px;font-family:Consolas,monospace}
+.file pre{margin:0;padding:12px 16px;background:var(--term);color:var(--term-ink);font:13.5px/1.6 Consolas,"Cascadia Mono",monospace;overflow-x:auto}
+.file .add{color:var(--term-p);font-weight:700}
+.note,.warn,.tip{border-radius:10px;padding:10px 14px;margin:12px 0;border-left:5px solid;font-size:15px}
+.note{background:var(--c-soft);border-color:var(--c)}
+.warn{background:var(--warn-soft);border-color:var(--warn)}
+.tip{background:var(--tip-soft);border-color:var(--tip)}
+.note b,.warn b,.tip b{display:block;margin-bottom:2px}
+.tblwrap{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:480px}
+th,td{border:1px solid var(--line);padding:8px 11px;text-align:left;vertical-align:top}
+th{background:var(--c-soft)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin:12px 0}
+.box{border:1px solid var(--line);border-top:4px solid var(--c);border-radius:12px;padding:12px 16px}
+.box h3{margin:0 0 6px}
+.box ul{margin:6px 0 0;padding-left:20px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:10px 0}
+.steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;padding:6px 0}
+.steps li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font:700 14px Rockwell,Georgia,serif;margin-top:1px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{border:1px solid var(--line);border-radius:10px;padding:6px 12px;background:var(--bg);font-size:14px}
+.chip b{color:var(--c)}
+svg.dg{width:100%;height:auto;display:block;margin:14px 0}
+svg.dg text{font-family:"Segoe UI",system-ui,sans-serif;fill:var(--ink);font-size:15px}
+svg.dg .sm{font-size:13px;fill:var(--mute)}
+svg.dg .bd{font-weight:700}
+svg.dg .bx{fill:var(--card);stroke:var(--c);stroke-width:2}
+svg.dg .bs{fill:var(--c-soft);stroke:var(--c);stroke-width:1.5}
+svg.dg .wn{fill:var(--warn-soft);stroke:var(--warn);stroke-width:1.5}
+svg.dg .ok{fill:var(--tip-soft);stroke:var(--tip);stroke-width:1.5}
+svg.dg .ar{stroke:var(--mute);stroke-width:2;fill:none}
+svg.dg .ah{fill:var(--mute)}
+.cmdtable td:first-child{white-space:nowrap}
+.gl td:first-child{white-space:nowrap;font-weight:700}
+/* quiz */
+.qbar{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between;background:var(--c-soft);border-radius:10px;padding:10px 14px;margin:12px 0;font-weight:600}
+.qcard{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:14px 0;background:var(--card)}
+.qcard h3{margin:0 0 10px;font-size:16px;color:var(--ink)}
+.qcard h3 span{color:var(--c);margin-right:6px}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;padding:9px 13px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--c)}
+.opt:disabled{cursor:default}
+.opt.right{background:var(--tip-soft);border-color:var(--tip);font-weight:600}
+.opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.exp{display:none;margin-top:8px;padding:8px 12px;border-radius:8px;background:var(--c-soft);font-size:14.5px}
+.exp.show{display:block}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 16px;font:inherit;cursor:pointer}
+.btn:hover{border-color:var(--c)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#result{display:none;margin:14px 0;padding:14px 16px;border-radius:12px;border:2px solid var(--c);background:var(--card);font-size:17px}
+footer{text-align:center;color:var(--mute);font-size:13px;margin-top:30px}
+@media(max-width:560px){section{padding:16px 14px}}
 
-<h2 id="a">1. How Logging Works</h2>
-<p>RHEL has <b>two logging systems working together</b>.</p>
-<div class="grid"><div class="card"><b>📝 rsyslog</b><br>The traditional one. Writes <b>plain text files</b> in <code>/var/log</code>. Read with <code>less</code>, <code>tail</code>, <code>grep</code>. Survives reboot.</div><div class="card"><b>📦 systemd-journald</b><br>The modern one. Stores logs in a <b>binary journal</b> with extra details. Read with <code>journalctl</code>. By default it is lost at reboot.</div></div>
-<div class="flow"><div>Kernel, boot, services, apps</div><div class="ar">→</div><div><b>systemd-journald</b><br>collects everything<br>(journal in RAM)</div><div class="ar">→</div><div><b>rsyslog</b><br>sorts by facility + priority</div><div class="ar">→</div><div>Text files in <code>/var/log</code><br>or sent to another server</div></div>
-<div class="note"><b>"Are all logs stored in text files?"</b> No. rsyslog logs are text. The journal is <b>binary</b>, so <code>cat</code> shows garbage. Use <code>journalctl</code>. Some apps (Apache) write their own files in <code>/var/log/httpd/</code>.</div>
-<div class="tw"><table><tr><th>Where</th><th>What is inside</th><th>Lasts after reboot?</th></tr>
-<tr><td><code>/var/log/messages</code></td><td>General system messages (not login, mail or cron)</td><td class="r">Yes</td></tr>
-<tr><td><code>/var/log/secure</code></td><td><b>Login and security</b>: ssh, sudo, su, failed passwords</td><td class="r">Yes</td></tr>
-<tr><td><code>/var/log/cron</code></td><td>Scheduled job runs</td><td class="r">Yes</td></tr>
-<tr><td><code>/var/log/maillog</code></td><td>Mail server</td><td class="r">Yes</td></tr>
-<tr><td><code>/var/log/boot.log</code></td><td>Messages shown while booting</td><td class="r">Yes</td></tr>
-<tr><td><code>/var/log/audit/audit.log</code></td><td>Audit and SELinux denials</td><td class="r">Yes</td></tr>
-<tr><td><code>/var/log/dnf.log</code></td><td>Package installs</td><td class="r">Yes</td></tr>
-<tr><td><code>/run/log/journal/</code></td><td>Journal in RAM (temporary)</td><td class="x">No</td></tr>
-<tr><td><code>/var/log/journal/</code></td><td>Journal on disk (permanent), only if enabled</td><td class="r">Yes</td></tr></table></div>
-<div class="sc"><h4>🏢 "Where do I look?"</h4>Someone cannot log in → <code>/var/log/secure</code>. A service crashed → <code>journalctl -u name</code>. Cron job did not run → <code>/var/log/cron</code>. Problem before the last reboot → <code>journalctl -b -1</code>. Server clock looks wrong → <code>timedatectl</code>.</div>
-<pre>$ systemctl status rsyslog | grep Active
-     Active: active (running) since Sun 2026-11-01 09:10:11 IST; 2h ago
-$ ls /var/log | head
-audit  boot.log  cron  dnf.log  messages  secure  maillog</pre>
 
-<h2 id="b">2. Syslog Files and rsyslog</h2>
-<h3>Reading one log line</h3>
-<pre>Nov  1 11:12:48 server1 sshd[1433]: Failed password for student from 192.168.1.50 port 59344 ssh2
-└─ time ─────┘ └host──┘ └program[PID]┘ └──────────────── message ─────────────────────────┘</pre>
-<p>Oldest line is at the <b>top</b>, newest at the <b>bottom</b>. The time is the server's local time, so a wrong clock means confusing logs (section 6).</p>
-<h3>Facility and priority: two labels on every message</h3>
-<p><span class="kw">Facility</span> = <b>who</b> sent it (kern, mail, auth, authpriv, cron, daemon, user, local0 to local7). <span class="kw">Priority</span> = <b>how serious</b>:</p>
-<div class="sev"><div style="background:#ef4444">0 emerg</div><div style="background:#f97316">1 alert</div><div style="background:#fb923c">2 crit</div><div style="background:#eab308">3 err</div><div style="background:#facc15">4 warning</div><div style="background:#a3e635">5 notice</div><div style="background:#4ade80">6 info</div><div style="background:#67e8f9">7 debug</div></div>
-<p style="text-align:center;color:var(--tx2)">◀ most serious &nbsp;&nbsp;·&nbsp;&nbsp; least serious ▶ &nbsp; (memory trick: <b>E</b>very <b>A</b>dmin <b>C</b>an <b>E</b>ventually <b>W</b>rite <b>N</b>ice <b>I</b>nstructions <b>D</b>aily)</p>
-<div class="note"><code>*.info</code> means <b>info AND everything more serious</b> (notice, warning, err, crit, alert, emerg). A lower number is more serious.</div>
-<h3>rsyslog rules</h3>
-<p>Config file: <code>/etc/rsyslog.conf</code>. Your own rules go in <code>/etc/rsyslog.d/*.conf</code>. A rule has two parts:</p>
-<pre>facility.priority       destination
-authpriv.*              /var/log/secure          <span class="c"># all auth messages go to secure</span>
-*.info;mail.none;authpriv.none;cron.none   /var/log/messages   <span class="c"># everything info+, EXCEPT mail, auth, cron</span>
-mail.*                  -/var/log/maillog        <span class="c"># the dash = faster buffered writes</span>
-*.emerg                 :omusrmsg:*              <span class="c"># emergencies shown on every logged-in terminal</span>
-local7.*                /var/log/boot.log</pre>
-<div class="tw"><table><tr><th>Symbol</th><th>Meaning</th></tr><tr><td><code>*</code></td><td>Any facility or any priority</td></tr><tr><td><code>;</code></td><td>Separates several selectors</td></tr><tr><td><code>none</code></td><td>Exclude that facility</td></tr><tr><td><code>,</code></td><td>List facilities: <code>uucp,news.crit</code></td></tr></table></div>
-<h3>🎮 Try it: where does my message go?</h3>
-<div class="card" style="text-align:center">Facility <select id="fac"><option>kern</option><option>user</option><option>mail</option><option>daemon</option><option>authpriv</option><option>cron</option><option>local7</option></select>
-Priority <select id="pri"><option>emerg</option><option>alert</option><option>crit</option><option>err</option><option>warning</option><option>notice</option><option selected>info</option><option>debug</option></select>
-<div class="out" id="dest" style="font-size:1rem;color:var(--cyn)"></div></div>
-<div class="where"><h4>📍 Where to Add What: your own rule</h4>Create the file <code>/etc/rsyslog.d/custom.conf</code> (as root) with this line:
-<pre>local5.*     /var/log/myapp.log</pre>
-<pre>$ sudo systemctl restart rsyslog               <span class="c"># REQUIRED to load new rules</span>
-$ sudo rsyslogd -N1                            <span class="c"># optional: checks the config for typos</span>
-$ logger -p local5.info "myapp started"        <span class="c"># send a test message</span>
-$ tail -1 /var/log/myapp.log
-Nov  1 11:20:05 server1 student[3320]: myapp started</pre>An app writes to <code>local0</code> to <code>local7</code> when it has no official facility. Pick one and give it its own file like this.</div>
-<h3>Test and watch logs</h3>
-<pre>$ logger "hello world"                         <span class="c"># default: user.notice, lands in /var/log/messages</span>
-$ sudo tail -1 /var/log/messages
-Nov  1 11:22:01 server1 student[3401]: hello world
-$ logger -p authpriv.notice "hey guys"         <span class="c"># auth message</span>
-$ sudo tail -1 /var/log/secure
-Nov  1 11:22:30 server1 student[3410]: hey guys
-$ sudo tail -f /var/log/secure                 <span class="c"># live view. Ctrl+C to stop. Try a login in another terminal</span>
-$ sudo grep -c "Failed password" /var/log/secure   <span class="c"># how many failed logins?</span>
-$ sudo less /var/log/messages                  <span class="c"># G = end, /text = search, q = quit</span></pre>
-<h3>Log rotation: logs cannot grow forever</h3>
-<p><span class="kw">logrotate</span> runs daily. It renames the old log (<code>messages-20261101</code>), creates a new empty one, and deletes the oldest after about <b>4 weeks</b> (default <code>weekly</code> + <code>rotate 4</code>).</p>
-<pre>$ ls /var/log/messages*
-/var/log/messages  /var/log/messages-20261025  /var/log/messages-20261018
-$ cat /etc/logrotate.conf | grep -E 'weekly|rotate|create|compress'
-$ sudo logrotate -d /etc/logrotate.conf        <span class="c"># -d = dry run, changes nothing</span></pre>
-<div class="where"><h4>📍 Where to Add What: rotate your own log</h4>Create <code>/etc/logrotate.d/myapp</code>:<pre>/var/log/myapp.log {
-    weekly
-    rotate 4
-    compress
-    missingok
-}</pre></div>
+details{border:1px solid var(--line);border-radius:10px;margin:8px 0;background:var(--card)}
+summary{cursor:pointer;padding:9px 14px;font-weight:600}
+details[open] summary{border-bottom:1px solid var(--line);color:var(--c)}
+details .ans{padding:6px 14px 10px}
+.good{color:var(--ok);font-weight:700}
+.goal{border:1px dashed var(--c);border-radius:10px;padding:8px 14px;margin:10px 0;background:var(--c-soft)}
+.steps li>span{flex:1}
+.calc{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:14px 0;background:var(--bg)}
+.calc label{display:inline-block;margin:6px 16px 6px 0;font-weight:600}
+.calc select,.calc input{font:inherit;padding:5px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+#cout{margin:8px 0;font-size:15.5px}
+.blk{display:inline-block;width:14px;height:14px;border-radius:3px;background:var(--c);margin:1px}
+.blk.x{background:var(--warn)}
 
-<h2 id="c">3. Central Log Server (send logs to another machine)</h2>
-<p>With many servers, you collect all logs on <b>one</b> machine. The standard rsyslog port is <span class="kw">514</span>. <code>@@</code> = TCP (reliable), <code>@</code> = UDP (faster, can lose messages).</p>
-<div class="flow"><div>Client 1<br><code>*.* @@192.168.2.200:514</code></div><div class="ar">→</div><div><b>Log server</b> 192.168.2.200<br>listens on TCP 514</div><div class="ar">←</div><div>Client 2<br><code>*.* @@192.168.2.200:514</code></div></div>
-<div class="note">Your notes mention port 515. Use the <b>same port number on both sides</b>. The standard is 514. If you pick another, you must open it in the firewall and allow it in SELinux.</div>
-<div class="where"><h4>📍 Step 1: On the LOG SERVER (192.168.2.200)</h4>Edit <code>/etc/rsyslog.conf</code>. Find these two lines, and remove the <code>#</code> in front:
-<pre>module(load="imtcp")
-input(type="imtcp" port="514")</pre>
-<pre>$ sudo firewall-cmd --permanent --add-port=514/tcp ; sudo firewall-cmd --reload
-$ sudo systemctl restart rsyslog
-$ sudo ss -tlnp | grep 514
-LISTEN 0 25 0.0.0.0:514 0.0.0.0:* users:(("rsyslogd",pid=912,fd=7))   <span class="c"># it is listening</span></pre></div>
-<div class="where"><h4>📍 Step 2: On each CLIENT</h4>Create <code>/etc/rsyslog.d/remote.conf</code> with one line:
-<pre>*.*   @@192.168.2.200:514</pre>
-<pre>$ sudo systemctl restart rsyslog
-$ logger "hello central server"</pre></div>
-<div class="where"><h4>📍 Step 3: Check on the SERVER</h4><pre>$ sudo grep "hello central" /var/log/messages
-Nov  1 11:30:14 client1 student[2211]: hello central server        <span class="c"># host name shows the client</span></pre></div>
-
-<h2 id="d">4. The Journal: <code>journalctl</code></h2>
-<p>The journal is binary, indexed and rich in details. <b>Root</b> sees everything. A normal user sees only some entries (add them to the <code>systemd-journal</code> group or use <code>sudo</code>). The skill is <b>limiting the output</b>. Colours: red = error or worse, bold = notice/warning.</p>
-<div class="tw"><table><tr><th>Command</th><th>Shows</th></tr>
-<tr><td><code>journalctl</code></td><td>Everything, oldest first (<code>q</code> quits)</td></tr>
-<tr><td><code>journalctl -n 10</code></td><td>Last 10 entries</td></tr>
-<tr><td><code>journalctl -f</code></td><td>Follow live (like <code>tail -f</code>)</td></tr>
-<tr><td><code>journalctl -r</code></td><td>Newest first</td></tr>
-<tr><td><code>journalctl -p err</code></td><td>Priority <b>err and worse</b> (also <code>warning</code>, <code>crit</code> or numbers 0 to 7)</td></tr>
-<tr><td><code>journalctl -u sshd.service</code></td><td>One service</td></tr>
-<tr><td><code>journalctl -k</code></td><td>Kernel messages only</td></tr>
-<tr><td><code>journalctl --since "-1 hour"</code></td><td>Last hour</td></tr>
-<tr><td><code>journalctl -b</code></td><td>This boot only</td></tr>
-<tr><td><code>journalctl -o verbose -n 1</code></td><td>All fields of an entry</td></tr></table></div>
-<pre>$ sudo journalctl -u sshd.service -n 3
-Nov 01 09:10:11 server1 sshd[850]: Server listening on 0.0.0.0 port 22.
-Nov 01 10:58:02 server1 sshd[1796]: Accepted publickey for student from 192.168.1.20 port 43876 ssh2
-Nov 01 10:58:02 server1 sshd[1796]: pam_unix(sshd:session): session opened for user student(uid=1000)
-$ sudo journalctl -p warning -n 2 --no-pager
-$ sudo journalctl -u sshd -p err --since today     <span class="c"># options combine</span></pre>
-<h3>Filter by time</h3>
-<pre>$ sudo journalctl --since today
-$ sudo journalctl --since yesterday --until today
-$ sudo journalctl --since "2026-11-01 09:00:00" --until "2026-11-01 10:00:00"   <span class="c"># quotes needed (there is a space)</span>
-$ sudo journalctl --since 9:00:00                  <span class="c"># today at 9:00</span>
-$ sudo journalctl --since "-10min"                 <span class="c"># last 10 minutes</span></pre>
-<div class="note">Times use the <b>server's</b> time zone. A server in UTC and you in India (UTC+5:30): adjust, or show UTC with <code>--utc</code>.</div>
-<h3>Filter by field</h3>
-<pre>$ sudo journalctl -o verbose -n 1                  <span class="c"># find field names</span>
-    PRIORITY=6
-    _UID=0
-    _PID=1
-    _COMM=systemd
-    _SYSTEMD_UNIT=init.scope
-    MESSAGE=Removed slice User Slice of UID 1000.
-$ sudo journalctl _PID=1                           <span class="c"># everything systemd itself logged</span>
-$ sudo journalctl _UID=81                          <span class="c"># entries from user ID 81 (dbus)</span>
-$ sudo journalctl _SYSTEMD_UNIT=sshd.service _PID=1796    <span class="c"># different fields = AND</span></pre>
-<div class="tw"><table><tr><th>Field</th><th>Meaning</th></tr><tr><td><code>_PID</code></td><td>Process ID</td></tr><tr><td><code>_UID</code></td><td>User ID that ran the process</td></tr><tr><td><code>_COMM</code></td><td>Command name</td></tr><tr><td><code>_EXE</code></td><td>Path of the program</td></tr><tr><td><code>_SYSTEMD_UNIT</code></td><td>Service (unit) that started it</td></tr></table></div>
-<div class="sc"><h4>🏢 Scenario: users say "SSH was failing at 10 AM"</h4><pre>$ sudo journalctl -u sshd --since "10:00" --until "10:30" -p warning
-$ sudo grep "Failed password" /var/log/secure | tail -3
-Nov  1 10:12:03 server1 sshd[2210]: Failed password for invalid user admin from 203.0.113.9 port 51022 ssh2</pre>A stranger is guessing the username "admin". Next step: block that IP and harden SSH (Chapter 19).</div>
-
-<h2 id="e">5. Keep the Journal After Reboot</h2>
-<p>By default the journal lives in RAM (<code>/run/log/journal</code>) and <b>disappears at reboot</b>, so you cannot read why the server crashed. Fix it by making it <b>persistent</b> (<code>/var/log/journal</code>).</p>
-<div class="tw"><table><tr><th><code>Storage=</code></th><th>Meaning</th></tr><tr><td><code>persistent</code></td><td>Always on disk. Creates <code>/var/log/journal</code> if missing</td></tr><tr><td><code>volatile</code></td><td>RAM only. Lost at reboot</td></tr><tr><td><code>auto</code> (default)</td><td>On disk <b>only if</b> <code>/var/log/journal</code> already exists</td></tr><tr><td><code>none</code></td><td>Store nothing</td></tr></table></div>
-<div class="where"><h4>📍 Method A: edit the config file</h4>Edit <code>/etc/systemd/journald.conf</code> (as root). Find <code>#Storage=auto</code>, <b>remove the #</b> and change it:
-<pre>[Journal]
-Storage=persistent</pre>
-<pre>$ sudo systemctl restart systemd-journald
-$ ls /var/log/journal
-4ec03abd2f7b40118b1b357f479b3112                 <span class="c"># folder named with the machine ID</span>
-$ ls /var/log/journal/4ec03abd2f7b40118b1b357f479b3112
-system.journal  user-1000.journal</pre></div>
-<div class="where"><h4>📍 Method B (your notes): keep <code>auto</code> and create the folder</h4>With <code>Storage=auto</code>, just creating the folder is enough:
-<pre>$ sudo mkdir /var/log/journal
-$ sudo chgrp systemd-journal /var/log/journal
-$ sudo chmod 2755 /var/log/journal           <span class="c"># 2 = setgid: new files get the systemd-journal group</span>
-$ sudo systemctl restart systemd-journald    <span class="c"># NOT rsyslog. No reboot or daemon-reload needed</span>
-$ ls /var/log/journal</pre>Correct file name: <code>/etc/systemd/journald.conf</code> (not <code>/usr/lib/...</code>).</div>
-<h3>Read older boots</h3>
-<pre>$ journalctl --list-boots
--2 27de... Fri 2026-10-30 09:02:11 IST—Fri 2026-10-30 21:44:52 IST
--1 e754... Sat 2026-10-31 09:15:08 IST—Sat 2026-10-31 22:10:03 IST
- 0 ee2c... Sun 2026-11-01 09:10:01 IST—Sun 2026-11-01 11:40:20 IST      <span class="c"># current boot</span>
-$ sudo journalctl -b -1 -p err        <span class="c"># errors from the PREVIOUS boot: great after a crash</span></pre>
-<div class="note">Negative numbers count back from now (<code>-1</code> = previous boot). Positive numbers count from the oldest boot.</div>
-<pre>$ journalctl --disk-usage
-Archived and active journals take up 112.0M in the file system.
-$ sudo journalctl --vacuum-size=500M      <span class="c"># shrink to 500 MB</span>
-$ sudo journalctl --vacuum-time=2weeks    <span class="c"># delete older than 2 weeks</span></pre>
-
-<h2 id="f">6. Accurate Time: NTP and chrony</h2>
-<p><b>Why:</b> log lines carry a time. If servers have different times, you cannot match events. Certificates, Kerberos and cron also break when the clock is wrong.</p>
-<div class="grid"><div class="card"><b>🌐 NTP</b><br><b>Network Time Protocol</b>. A way for a computer to ask another computer for the exact time.</div><div class="card"><b>🖥️ NTP server</b><br>A machine that gives out accurate time. Examples: <code>pool.ntp.org</code> on the Internet, or <code>192.168.1.200</code> inside your company.</div><div class="card"><b>⏱️ chronyd</b><br>The RHEL service that talks to NTP servers and keeps your clock correct. Client tool: <code>chronyc</code>.</div></div>
-<h3>Stratum: how close to the real clock</h3>
-<div class="flow"><div>Stratum 0<br>atomic or GPS clock</div><div class="ar">→</div><div>Stratum 1<br>server attached to it</div><div class="ar">→</div><div>Stratum 2<br>syncs from stratum 1</div><div class="ar">→</div><div>Stratum 3 …<br>your server</div></div>
-<p>Lower stratum = closer to the real clock = better.</p>
-<h3><code>timedatectl</code>: view and change</h3>
-<pre>$ timedatectl
-               Local time: Sun 2026-11-01 11:45:05 IST
-           Universal time: Sun 2026-11-01 06:15:05 UTC
-                 RTC time: Sun 2026-11-01 06:15:05
-                Time zone: Asia/Kolkata (IST, +0530)
-System clock synchronized: yes          <span class="c"># synced with NTP</span>
-              NTP service: active       <span class="c"># chronyd is on</span>
-          RTC in local TZ: no           <span class="c"># hardware clock kept in UTC (correct for Linux)</span></pre>
-<pre>$ timedatectl list-timezones | grep -i kolkata
-Asia/Kolkata
-$ sudo timedatectl set-timezone America/New_York       <span class="c"># format: Continent/City</span>
-$ tzselect                                            <span class="c"># interactive helper. It only PRINTS a name, it changes nothing</span></pre>
-<h3>Set the time by hand (3 steps)</h3>
-<pre>$ sudo timedatectl set-ntp false          <span class="c"># 1. switch off automatic sync, otherwise you get an error</span>
-$ sudo timedatectl set-time "2026-11-01 12:00:00"   <span class="c"># 2. set it (time only also works: 12:00:00)</span>
-$ sudo timedatectl set-ntp true           <span class="c"># 3. switch auto sync back on</span></pre>
-<div class="warn">On a real server do not set time by hand. Fix the NTP source instead. Wrong clocks break logs, certificates and cron.</div>
-<div class="where"><h4>📍 Where to Add What: use your own NTP server</h4>Edit <code>/etc/chrony.conf</code> (as root). <b>Comment out</b> the default <code>pool</code> line and add yours:
-<pre>#pool 2.rhel.pool.ntp.org iburst
-server 192.168.1.200 iburst</pre>
-<pre>$ sudo systemctl restart chronyd
-$ chronyc sources -v
-MS Name/IP address         Stratum Poll Reach LastRx Last sample
-===============================================================================
-^* 192.168.1.200                3    6   377    14   +2957ns[+2244ns] +/- 25ms
-$ chronyc tracking | head -3
-Reference ID    : C0A801C8 (192.168.1.200)
-Stratum         : 4</pre></div>
-<div class="tw"><table><tr><th>Directive</th><th>Meaning</th></tr><tr><td><code>server</code></td><td>One NTP server (one stratum above you)</td></tr><tr><td><code>pool</code></td><td>A name that resolves to many servers</td></tr><tr><td><code>peer</code></td><td>A server at the same stratum</td></tr><tr><td><code>iburst</code></td><td>Four quick samples at start: faster first sync</td></tr></table></div>
-<div class="tw"><table><tr><th>In <code>chronyc sources</code></th><th>Meaning</th></tr><tr><td class="r"><code>^*</code></td><td><b>Synchronized</b> to this server. This is the success sign</td></tr><tr><td><code>^+</code></td><td>Good backup source</td></tr><tr><td><code>^?</code></td><td>Cannot be used</td></tr><tr><td>Reach <code>377</code></td><td>Last 8 checks all worked</td></tr></table></div>
-
-<h2 id="lab">Practice Lab (on a lab VM)</h2>
-<div class="sc"><h4>Task: send authpriv alert messages to their own file</h4><pre>$ sudo vim /etc/rsyslog.d/auth-errors.conf     <span class="c"># one line: authpriv.alert    /var/log/auth-errors</span>
-$ sudo systemctl restart rsyslog
-$ logger -p authpriv.alert "Logging test authpriv.alert"
-$ sudo tail -1 /var/log/auth-errors
-Nov  1 12:05:10 server1 student[4120]: Logging test authpriv.alert</pre>Test with <code>alert</code>, not <code>notice</code>. The rule matches only alert and worse.</div>
-<h2>Common Mistakes</h2>
-<div class="warn">Forgetting to restart rsyslog after a rule change · editing a commented line and not removing the <code>#</code> · restarting <code>rsyslog</code> when you meant <code>systemd-journald</code> · reading old logs from a volatile journal after a reboot · no quotes around <code>--since "2026-11-01 09:00"</code> · different ports on client and server · comparing logs from servers with unsynced clocks · thinking <code>tzselect</code> sets the zone · setting time by hand while NTP is on · using <code>cat</code> on a <code>.journal</code> file · typos like <code>/var/log/message</code>, <code>persistant</code>, <code>timedate</code>.</div>
-<pre>tail -f /var/log/secure | logger -p local5.info "x" | journalctl -u NAME -p err --since today | journalctl -b -1
-sudo timedatectl set-timezone Asia/Kolkata | chronyc sources -v | sudo systemctl restart rsyslog</pre>
-
-<h2 id="quiz">📝 Quiz <small style="font-size:.8rem;color:var(--tx2)">(click an answer, you see the result instantly)</small></h2>
-<div class="card" style="position:sticky;top:48px;z-index:5;text-align:center;font-weight:700" id="sc">Score: 0 / 0 answered</div>
-<div id="qbox"></div><p style="text-align:center"><button onclick="build()">Try again</button></p>
-</div>
+.calc .cmd{font:14px Consolas,monospace;background:var(--term);color:var(--term-ink);border-radius:8px;padding:8px 12px;margin-top:8px;overflow-x:auto;white-space:pre}
+.calc #dest{font-size:15.5px}
+</style></head>
+<body><div class="wrap">
+<a class="back" href="../rhcsa-dashboard.html">&larr; Back to dashboard</a>
+<header class="hero"><small>RH134 &middot; CHAPTER 5</small><h1>Analyzing and Storing Logs</h1><p>A <mark>log</mark> is the diary of a server. It records who logged in, what started or stopped, and every error. Learn where logs live, how to read them, keep them, and keep the clock right.</p></header>
+<nav class="toc" aria-label="Chapter sections"><a href="#how">How logging works</a><a href="#line">Log line</a><a href="#fac">Facility and priority</a><a href="#rules">rsyslog rules</a><a href="#rot">Log rotation</a><a href="#jctl">journalctl</a><a href="#filt">Filter the journal</a><a href="#pers">Persistent journal</a><a href="#time">Time and NTP</a><a href="#lab">Practice lab</a><a class="ex" href="#central">Central log server</a><a href="#interview">Interview Q&amp;A</a><a href="#exam">Exam and errors</a><a href="#cheat">Commands list</a><a href="#quiz">Quiz</a></nav>
+<section id="how"><h2><span class="n">1</span>How logging works</h2><div class="why"><b>Why?</b> When something breaks, the log tells you <b>what</b> happened, <b>when</b> and <b>why</b>. Reading logs is the first skill of a support or monitoring engineer. <mark>Syslog</mark> (System Log) is the standard way for programs to send log messages.</div><svg class="dg" viewBox="0 0 900 270" role="img" aria-label="Logging flow"><defs><marker id="mk1" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><rect class="bx" x="10" y="40" width="170" height="90" rx="10"/><text class="bd" x="95" y="68" text-anchor="middle">Sources</text><text class="" x="95" y="90" text-anchor="middle">kernel, boot, services</text><text class="" x="95" y="112" text-anchor="middle">apps, ssh, cron</text><line class="ar" x1="182" y1="85" x2="228" y2="85" marker-end="url(#mk1)"/><rect class="bs" x="230" y="30" width="200" height="110" rx="10"/><text class="bd" x="330" y="57" text-anchor="middle">systemd-journald</text><text class="" x="330" y="79" text-anchor="middle">collects everything</text><text class="" x="330" y="101" text-anchor="middle">journal in RAM</text><text class="" x="330" y="123" text-anchor="middle">/run/log/journal</text><line class="ar" x1="432" y1="85" x2="478" y2="85" marker-end="url(#mk1)"/><rect class="bs" x="480" y="30" width="170" height="110" rx="10"/><text class="bd" x="565" y="68" text-anchor="middle">rsyslog</text><text class="" x="565" y="90" text-anchor="middle">sorts by facility</text><text class="" x="565" y="112" text-anchor="middle">and priority</text><line class="ar" x1="652" y1="60" x2="718" y2="40" marker-end="url(#mk1)"/><line class="ar" x1="652" y1="110" x2="718" y2="130" marker-end="url(#mk1)"/><rect class="ok" x="720" y="15" width="170" height="60" rx="10"/><text class="bd" x="805" y="39" text-anchor="middle">Text files</text><text class="" x="805" y="61" text-anchor="middle">/var/log/...</text><rect class="wn" x="720" y="105" width="170" height="60" rx="10"/><text class="bd" x="805" y="129" text-anchor="middle">Remote server</text><text class="" x="805" y="151" text-anchor="middle">port 514 (extra)</text><line class="ar" x1="330" y1="142" x2="330" y2="188" marker-end="url(#mk1)"/><rect class="bx" x="235" y="190" width="190" height="60" rx="10"/><text class="bd" x="330" y="214" text-anchor="middle">journalctl</text><text class="" x="330" y="236" text-anchor="middle">reads the journal</text><text class="sm" x="450" y="262" text-anchor="middle">Everything goes to the journal first. rsyslog then copies the messages into text files.</text></svg><div class="two"><div class="box"><h3>📝 rsyslog</h3><p><b>Rsyslog</b> = Rocket-fast SYStem LOGger. It writes <mark>plain text files</mark> in <code>/var/log</code>. You read them with <code>less</code>, <code>tail</code> and <code>grep</code>. They <b>stay after a reboot</b>.</p></div><div class="box"><h3>📦 systemd-journald</h3><p><b>Journald</b> = the journal daemon (a background service). It keeps logs in a <mark>binary journal</mark> with extra details. You read it with <code>journalctl</code>. By default it is <b>lost at reboot</b>.</p></div></div><div class="note"><b>Real life</b>journald is the <b>reception desk</b>: it writes down every message that arrives. rsyslog is the <b>clerk</b>: it takes those messages and files them in the right folder (file) in <code>/var/log</code>.</div><h3>Important log files</h3><div class="tblwrap"><table class=""><tr><th>File or folder</th><th>What is inside</th><th>Kept after reboot?</th></tr><tr><td><code>/var/log/messages</code></td><td>General system messages (not login, mail or cron)</td><td><span class="good">Yes</span></td></tr><tr><td><code>/var/log/secure</code></td><td><b>Login and security</b>: ssh, sudo, su, failed passwords</td><td><span class="good">Yes</span></td></tr><tr><td><code>/var/log/cron</code></td><td>Scheduled job runs</td><td><span class="good">Yes</span></td></tr><tr><td><code>/var/log/maillog</code></td><td>Mail server messages</td><td><span class="good">Yes</span></td></tr><tr><td><code>/var/log/boot.log</code></td><td>Messages shown while the system boots</td><td><span class="good">Yes</span></td></tr><tr><td><code>/var/log/audit/audit.log</code></td><td>Audit log and SELinux denials</td><td><span class="good">Yes</span></td></tr><tr><td><code>/var/log/dnf.log</code></td><td>Package installs and removals</td><td><span class="good">Yes</span></td></tr><tr><td><code>/run/log/journal/</code></td><td>Journal kept in RAM (temporary)</td><td><b>No</b></td></tr><tr><td><code>/var/log/journal/</code></td><td>Journal kept on disk (only if you enable it)</td><td><span class="good">Yes</span></td></tr></table></div><div class="note"><b>Good to know</b>Some programs do not use syslog. For example Apache writes its own files inside <code>/var/log/httpd/</code>. The journal is <b>binary</b>, so <code>cat</code> shows garbage. Always use <code>journalctl</code> for it.</div><h3>Real scenario: "Where do I look?"</h3><div class="tblwrap"><table class=""><tr><th>Problem</th><th>Look here</th></tr><tr><td>A user cannot log in by SSH</td><td><code>/var/log/secure</code> or <code>journalctl -u sshd</code></td></tr><tr><td>A service crashed</td><td><code>journalctl -u NAME -p err</code></td></tr><tr><td>A cron job did not run</td><td><code>/var/log/cron</code></td></tr><tr><td>Problem happened before the last reboot</td><td><code>journalctl -b -1</code> (needs a persistent journal)</td></tr><tr><td>Disk or hardware errors</td><td><code>journalctl -k</code> (kernel messages)</td></tr><tr><td>SELinux blocked something</td><td><code>/var/log/audit/audit.log</code></td></tr><tr><td>The clock or time looks wrong</td><td><code>timedatectl</code></td></tr></table></div><pre class="term"><span class="p">$ </span>systemctl is-active rsyslog systemd-journald
+<span class="o">active</span>
+<span class="o">active</span>
+<span class="p">$ </span>ls /var/log
+<span class="o">audit  boot.log  cron  dnf.log  maillog  messages  secure  sssd</span></pre></section>
+<section id="line"><h2><span class="n">2</span>Reading one log line</h2><div class="why"><b>Why?</b> Every line in <code>/var/log</code> has the same four parts. If you can read them, you can find the problem fast.</div><svg class="dg" viewBox="0 0 900 175" role="img" aria-label="Anatomy of a log line"><defs><marker id="mk2" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><rect class="bs" x="10" y="25" width="190" height="55" rx="10"/><text class="bd" x="105" y="57" text-anchor="middle">Nov 29 11:12:48</text><rect class="ok" x="210" y="25" width="120" height="55" rx="10"/><text class="bd" x="270" y="57" text-anchor="middle">server1</text><rect class="wn" x="340" y="25" width="170" height="55" rx="10"/><text class="bd" x="425" y="57" text-anchor="middle">sshd[1433]</text><rect class="bx" x="520" y="25" width="370" height="55" rx="10"/><text class="bd" x="705" y="57" text-anchor="middle">Failed password for student ...</text><text class="bd" x="105" y="108" text-anchor="middle">Time stamp</text><text class="sm" x="105" y="128" text-anchor="middle">when it happened</text><text class="bd" x="270" y="108" text-anchor="middle">Host name</text><text class="sm" x="270" y="128" text-anchor="middle">which machine</text><text class="bd" x="425" y="108" text-anchor="middle">Program[PID]</text><text class="sm" x="425" y="128" text-anchor="middle">who wrote it</text><text class="bd" x="705" y="108" text-anchor="middle">Message</text><text class="sm" x="705" y="128" text-anchor="middle">what happened</text><text class="sm" x="450" y="160" text-anchor="middle">Read every log line left to right in these four parts.</text></svg><pre class="term"><span class="p">$ </span>sudo tail -n 3 /var/log/secure
+<span class="o">Nov 29 11:12:48 server1 sshd[1433]: Failed password for student from 192.168.1.50 port 59344 ssh2</span>
+<span class="o">Nov 29 11:12:52 server1 sshd[1433]: Accepted password for student from 192.168.1.50 port 59344 ssh2</span>
+<span class="o">Nov 29 11:12:52 server1 sshd[1433]: pam_unix(sshd:session): session opened for user student(uid=1000) by (uid=0)</span></pre><div class="note"><b>Note</b>The <b>oldest</b> line is at the top and the <b>newest</b> line is at the bottom. The time stamp is the server's own clock, so a wrong clock gives confusing logs (see the time section).</div><h3>Watch and search logs</h3><pre class="term"><span class="p">$ </span>sudo tail -f /var/log/secure  <span class="c"># live view, press Ctrl+C to stop</span>
+<span class="p">$ </span>sudo grep -c "Failed password" /var/log/secure  <span class="c"># how many failed logins</span>
+<span class="o">7</span>
+<span class="p">$ </span>sudo grep "Failed password" /var/log/secure | tail -3
+<span class="p">$ </span>sudo less /var/log/messages  <span class="c"># G = go to end, /text = search, q = quit</span></pre><div class="tblwrap"><table class="cmdtable"><tr><th>Command</th><th>What it does</th></tr><tr><td><code>tail -n 20 FILE</code></td><td>last 20 lines (default is 10)</td></tr><tr><td><code>tail -f FILE</code></td><td><b>f</b>ollow: keeps showing new lines as they arrive</td></tr><tr><td><code>grep "text" FILE</code></td><td>show only lines that contain the text</td></tr><tr><td><code>less FILE</code></td><td>scroll through a big file</td></tr><tr><td><code>sudo</code></td><td>needed, because <code>/var/log/secure</code> and others are readable only by root</td></tr></table></div><div class="tip"><b>Try it</b>Test it yourself: open two terminals. In the first run <code>sudo tail -f /var/log/secure</code>. In the second run <code>ssh wronguser@localhost</code> and type a wrong password. The failed login appears in the first terminal at once.</div></section>
+<section id="fac"><h2><span class="n">3</span>Facility and priority</h2><div class="why"><b>Why?</b> Every log message carries <b>two labels</b>. The <mark>facility</mark> says <b>who</b> sent it. The <mark>priority</mark> says <b>how serious</b> it is. rsyslog reads these labels to decide which file gets the message.</div><h3>Facility: who sent it</h3><div class="tblwrap"><table class=""><tr><th>Code</th><th>Facility</th><th>Meaning</th></tr><tr><td>0</td><td><b>kern</b></td><td>Kernel messages</td></tr><tr><td>1</td><td><b>user</b></td><td>User-level messages (default for <code>logger</code>)</td></tr><tr><td>2</td><td><b>mail</b></td><td>Mail system</td></tr><tr><td>3</td><td><b>daemon</b></td><td>System background services</td></tr><tr><td>4</td><td><b>auth</b></td><td>Login and security messages</td></tr><tr><td>9</td><td><b>cron</b></td><td>Scheduled jobs (clock daemon)</td></tr><tr><td>10</td><td><b>authpriv</b></td><td>Private authorization messages (go to <code>/var/log/secure</code>)</td></tr><tr><td>16 to 23</td><td><b>local0 to local7</b></td><td>Free for your own applications</td></tr></table></div><h3>Priority: how serious</h3><svg class="dg" viewBox="0 0 900 190" role="img" aria-label="Priority ladder"><defs><marker id="mk3" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><rect x="8" y="40" width="104" height="78" rx="10" style="fill:#ef4444;stroke:#12263a;stroke-width:1"/><text x="60" y="68" text-anchor="middle" style="font-weight:700;font-size:20px;fill:#12263a">0</text><text x="60" y="90" text-anchor="middle" style="font-weight:700;fill:#12263a">emerg</text><text x="60" y="109" text-anchor="middle" style="font-size:11.5px;fill:#12263a">system unusable</text><rect x="119" y="40" width="104" height="78" rx="10" style="fill:#f97316;stroke:#12263a;stroke-width:1"/><text x="171" y="68" text-anchor="middle" style="font-weight:700;font-size:20px;fill:#12263a">1</text><text x="171" y="90" text-anchor="middle" style="font-weight:700;fill:#12263a">alert</text><text x="171" y="109" text-anchor="middle" style="font-size:11.5px;fill:#12263a">act now</text><rect x="230" y="40" width="104" height="78" rx="10" style="fill:#fb923c;stroke:#12263a;stroke-width:1"/><text x="282" y="68" text-anchor="middle" style="font-weight:700;font-size:20px;fill:#12263a">2</text><text x="282" y="90" text-anchor="middle" style="font-weight:700;fill:#12263a">crit</text><text x="282" y="109" text-anchor="middle" style="font-size:11.5px;fill:#12263a">critical</text><rect x="341" y="40" width="104" height="78" rx="10" style="fill:#eab308;stroke:#12263a;stroke-width:1"/><text x="393" y="68" text-anchor="middle" style="font-weight:700;font-size:20px;fill:#12263a">3</text><text x="393" y="90" text-anchor="middle" style="font-weight:700;fill:#12263a">err</text><text x="393" y="109" text-anchor="middle" style="font-size:11.5px;fill:#12263a">error</text><rect x="452" y="40" width="104" height="78" rx="10" style="fill:#facc15;stroke:#12263a;stroke-width:1"/><text x="504" y="68" text-anchor="middle" style="font-weight:700;font-size:20px;fill:#12263a">4</text><text x="504" y="90" text-anchor="middle" style="font-weight:700;fill:#12263a">warning</text><text x="504" y="109" text-anchor="middle" style="font-size:11.5px;fill:#12263a">warning</text><rect x="563" y="40" width="104" height="78" rx="10" style="fill:#a3e635;stroke:#12263a;stroke-width:1"/><text x="615" y="68" text-anchor="middle" style="font-weight:700;font-size:20px;fill:#12263a">5</text><text x="615" y="90" text-anchor="middle" style="font-weight:700;fill:#12263a">notice</text><text x="615" y="109" text-anchor="middle" style="font-size:11.5px;fill:#12263a">normal, important</text><rect x="674" y="40" width="104" height="78" rx="10" style="fill:#4ade80;stroke:#12263a;stroke-width:1"/><text x="726" y="68" text-anchor="middle" style="font-weight:700;font-size:20px;fill:#12263a">6</text><text x="726" y="90" text-anchor="middle" style="font-weight:700;fill:#12263a">info</text><text x="726" y="109" text-anchor="middle" style="font-size:11.5px;fill:#12263a">information</text><rect x="785" y="40" width="104" height="78" rx="10" style="fill:#67e8f9;stroke:#12263a;stroke-width:1"/><text x="837" y="68" text-anchor="middle" style="font-weight:700;font-size:20px;fill:#12263a">7</text><text x="837" y="90" text-anchor="middle" style="font-weight:700;fill:#12263a">debug</text><text x="837" y="109" text-anchor="middle" style="font-size:11.5px;fill:#12263a">debug detail</text><text class="bd" x="60" y="24" text-anchor="start">MOST SERIOUS</text><text class="bd" x="840" y="24" text-anchor="end">LEAST SERIOUS</text><line class="ar" x1="150" y1="150" x2="760" y2="150" marker-end="url(#mk3)"/><text class="sm" x="450" y="175" text-anchor="middle">*.info = number 6 and everything to its LEFT (0 to 6)</text></svg><div class="tblwrap"><table class=""><tr><th>Number</th><th>Name</th><th>Full word</th><th>Meaning</th></tr><tr><td>0</td><td>emerg</td><td>emergency</td><td>System is unusable</td></tr><tr><td>1</td><td>alert</td><td>alert</td><td>Act immediately</td></tr><tr><td>2</td><td>crit</td><td>critical</td><td>Critical condition</td></tr><tr><td>3</td><td>err</td><td>error</td><td>Error, not critical</td></tr><tr><td>4</td><td>warning</td><td>warning</td><td>Warning</td></tr><tr><td>5</td><td>notice</td><td>notice</td><td>Normal but important</td></tr><tr><td>6</td><td>info</td><td>information</td><td>Information</td></tr><tr><td>7</td><td>debug</td><td>debug</td><td>Debug detail for developers</td></tr></table></div><p style="text-align:center">Memory trick: <b>E</b>very <b>A</b>dmin <b>C</b>an <b>E</b>ventually <b>W</b>rite <b>N</b>ice <b>I</b>nstructions <b>D</b>aily</p><div class="note"><b>Remember</b>A <b>lower number is more serious</b>. A priority always matches <b>itself and everything more serious</b>. So <code>authpriv.alert</code> catches alert and emerg, but not notice. To match exactly one level, use <code>=</code>, for example <code>authpriv.=alert</code>.</div><h3>🎮 Try it: where does my message go?</h3><div class="calc"><label>Facility <select id="fac"><option>kern</option><option>user</option><option>mail</option><option>daemon</option><option>authpriv</option><option>cron</option><option>news</option><option>local7</option></select></label>
+<label>Priority <select id="pri"><option>emerg</option><option>alert</option><option>crit</option><option>err</option><option>warning</option><option>notice</option><option selected>info</option><option>debug</option></select></label>
+<div id="dest"></div></div><p class="lead">This uses the standard rules from <code>/etc/rsyslog.conf</code>, shown in the next section.</p></section>
+<section id="rules"><h2><span class="n">4</span>rsyslog rules: send messages to files</h2><div class="why"><b>Why?</b> rsyslog needs rules to know where each message goes. A rule matches a <b>facility.priority</b> and names a <b>destination</b> file. You add your own rules without touching the main file.</div><svg class="dg" viewBox="0 0 900 175" role="img" aria-label="rsyslog rule"><defs><marker id="mk4" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><rect class="bs" x="10" y="25" width="180" height="60" rx="10"/><text class="bd" x="100" y="60" text-anchor="middle">authpriv</text><text class="bd" x="205" y="62" text-anchor="middle">.</text><rect class="wn" x="220" y="25" width="150" height="60" rx="10"/><text class="bd" x="295" y="60" text-anchor="middle">alert</text><rect class="ok" x="430" y="25" width="460" height="60" rx="10"/><text class="bd" x="660" y="60" text-anchor="middle">/var/log/auth-errors</text><text class="bd" x="100" y="110" text-anchor="middle">Facility</text><text class="sm" x="100" y="130" text-anchor="middle">WHO sent it</text><text class="bd" x="295" y="110" text-anchor="middle">Priority</text><text class="sm" x="295" y="130" text-anchor="middle">HOW serious</text><text class="bd" x="660" y="110" text-anchor="middle">Destination</text><text class="sm" x="660" y="130" text-anchor="middle">WHERE to write it</text><text class="sm" x="400" y="62" text-anchor="middle">spaces</text><text class="sm" x="450" y="160" text-anchor="middle">One rule = one line: selector (facility.priority), spaces, destination.</text></svg><div class="tblwrap"><table class=""><tr><th>File</th><th>Use</th></tr><tr><td><code>/etc/rsyslog.conf</code></td><td>main config with the standard rules</td></tr><tr><td><code>/etc/rsyslog.d/*.conf</code></td><td><b>your own rules go here</b> (one small file per purpose)</td></tr></table></div><h3>The standard rules (only to read, do not edit)</h3><div class="file"><b>/etc/rsyslog.conf  (RULES part)</b><pre>*.info;mail.none;authpriv.none;cron.none     /var/log/messages
+authpriv.*                                   /var/log/secure
+mail.*                                       -/var/log/maillog
+cron.*                                       /var/log/cron
+*.emerg                                      :omusrmsg:*
+uucp,news.crit                               /var/log/spooler
+local7.*                                     /var/log/boot.log</pre></div><div class="tblwrap"><table class="cmdtable"><tr><th>Symbol</th><th>Meaning</th></tr><tr><td><code>*</code></td><td>any facility or any priority</td></tr><tr><td><code>;</code></td><td>separates several selectors in one rule</td></tr><tr><td><code>none</code></td><td>exclude this facility (<code>mail.none</code> = no mail messages)</td></tr><tr><td><code>,</code></td><td>list facilities: <code>uucp,news.crit</code></td></tr><tr><td><code>-</code> before a file</td><td>buffered write, faster. Fine for busy logs</td></tr><tr><td><code>:omusrmsg:*</code></td><td>print on the screen of every logged-in user</td></tr></table></div><div class="note"><b>Good to know</b>One message can match <b>more than one</b> rule, so it can be saved in more than one file. That is why <code>mail.none</code> and <code>authpriv.none</code> are added to the first rule: to keep mail and login messages out of <code>/var/log/messages</code>.</div><h3>Add your own rule</h3><div class="goal"><b>Goal:</b> An application writes to the <code>local5</code> facility. Save all of its messages in <code>/var/log/myapp.log</code>.</div><ol class="steps"><li><span>Create the file <code>/etc/rsyslog.d/myapp.conf</code> as root and add one line.</span></li><li><span>Restart rsyslog. <b>This step is required</b>, rsyslog reads its rules only when it starts.</span></li><li><span>Send a test message with <code>logger</code> and check the file.</span></li></ol><pre class="term"><span class="p">$ </span>sudo vim /etc/rsyslog.d/myapp.conf</pre><div class="file"><b>/etc/rsyslog.d/myapp.conf  (add the green line)</b><pre><span class="add">local5.*      /var/log/myapp.log</span></pre></div><pre class="term"><span class="p">$ </span>sudo rsyslogd -N1  <span class="c"># optional: checks the config for typing mistakes</span>
+<span class="o">rsyslogd: End of config validation run. Bye.</span>
+<span class="p">$ </span>sudo systemctl restart rsyslog
+<span class="p">$ </span>logger -p local5.info "myapp started"
+<span class="p">$ </span>sudo tail -1 /var/log/myapp.log
+<span class="o">Nov 29 11:20:05 server1 student[3320]: myapp started</span></pre><div class="tblwrap"><table class="cmdtable"><tr><th>Command</th><th>What it does</th></tr><tr><td><code>logger "hello"</code></td><td>sends a message. Default is <code>user.notice</code>, so it lands in <code>/var/log/messages</code></td></tr><tr><td><code>logger -p local5.info "text"</code></td><td><code>-p</code> = priority. Sets facility.priority yourself</td></tr><tr><td><code>rsyslogd -N1</code></td><td>checks the configuration without starting anything</td></tr></table></div><div class="tip"><b>Tip</b><b>logger</b> = "log a message by hand". It is the best way to test a new rule. Always test with a priority that your rule really matches.</div></section>
+<section id="rot"><h2><span class="n">5</span>Log rotation</h2><div class="why"><b>Why?</b> A log file that grows forever will fill the disk. <mark>logrotate</mark> (log rotate) renames old logs, starts fresh ones and deletes the oldest.</div><svg class="dg" viewBox="0 0 900 160" role="img" aria-label="Log rotation"><defs><marker id="mk5" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><rect class="ok" x="10" y="30" width="150" height="70" rx="10"/><text class="bd" x="85" y="59" text-anchor="middle">messages</text><text class="" x="85" y="81" text-anchor="middle">new, empty file</text><line class="ar" x1="162" y1="65" x2="188" y2="65" marker-end="url(#mk5)"/><rect class="bs" x="190" y="30" width="170" height="70" rx="10"/><text class="bd" x="275" y="59" text-anchor="middle">messages-20261129</text><text class="" x="275" y="81" text-anchor="middle">last week</text><line class="ar" x1="362" y1="65" x2="388" y2="65" marker-end="url(#mk5)"/><rect class="bs" x="390" y="30" width="170" height="70" rx="10"/><text class="bd" x="475" y="59" text-anchor="middle">messages-20261122</text><text class="" x="475" y="81" text-anchor="middle">2 weeks ago</text><line class="ar" x1="562" y1="65" x2="588" y2="65" marker-end="url(#mk5)"/><rect class="bs" x="590" y="30" width="170" height="70" rx="10"/><text class="bd" x="675" y="59" text-anchor="middle">messages-20261115</text><text class="" x="675" y="81" text-anchor="middle">3 weeks ago</text><line class="ar" x1="762" y1="65" x2="788" y2="65" marker-end="url(#mk5)"/><rect class="wn" x="790" y="30" width="100" height="70" rx="10"/><text class="bd" x="840" y="59" text-anchor="middle">deleted</text><text class="" x="840" y="81" text-anchor="middle">after 4 wks</text><text class="sm" x="450" y="135" text-anchor="middle">logrotate renames the old file with a date, makes a fresh one, and deletes the oldest.</text></svg><pre class="term"><span class="p">$ </span>ls /var/log/messages*
+<span class="o">/var/log/messages  /var/log/messages-20261122  /var/log/messages-20261115  /var/log/messages-20261108</span>
+<span class="p">$ </span>grep -E '^(weekly|rotate|create|dateext)' /etc/logrotate.conf
+<span class="o">weekly</span>
+<span class="o">rotate 4</span>
+<span class="o">create</span>
+<span class="o">dateext</span></pre><div class="tblwrap"><table class="cmdtable"><tr><th>Setting</th><th>Meaning</th></tr><tr><td><code>weekly</code></td><td>rotate once a week (also <code>daily</code>, <code>monthly</code>)</td></tr><tr><td><code>rotate 4</code></td><td>keep 4 old copies, delete the older ones</td></tr><tr><td><code>create</code></td><td>make a new empty log file after rotating</td></tr><tr><td><code>dateext</code></td><td>put the date in the old file name</td></tr><tr><td><code>compress</code></td><td>zip old copies to save space</td></tr></table></div><div class="note"><b>Note</b>A daily scheduled job runs <code>logrotate</code> for you. You do not start it by hand, except to test.</div><h3>Rotate your own log</h3><div class="file"><b>/etc/logrotate.d/myapp  (new file)</b><pre><span class="add">/var/log/myapp.log {</span>
+<span class="add">    weekly</span>
+<span class="add">    rotate 4</span>
+<span class="add">    compress</span>
+<span class="add">    missingok</span>
+<span class="add">}</span></pre></div><pre class="term"><span class="p">$ </span>sudo logrotate -d /etc/logrotate.d/myapp  <span class="c"># -d = dry run, changes nothing</span>
+<span class="p">$ </span>sudo logrotate -f /etc/logrotate.d/myapp  <span class="c"># -f = force a rotation now</span></pre><div class="note"><b>Real scenario: /var is almost full</b>Find the biggest logs first.</div><pre class="term"><span class="p">$ </span>sudo du -sh /var/log/* | sort -h | tail -3
+<span class="o">48M     /var/log/audit</span>
+<span class="o">120M    /var/log/journal</span>
+<span class="o">1.1G    /var/log/myapp.log</span></pre><p>One file is far bigger than the rest. Add a logrotate rule for it, or rotate it now with <code>logrotate -f</code>.</p></section>
+<section id="jctl"><h2><span class="n">6</span>The journal: journalctl</h2><div class="why"><b>Why?</b> <b>journalctl</b> (journal control) reads the binary journal. The journal holds extra facts about each event. The skill is to <b>limit the output</b> so you see only what you need.</div><div class="tblwrap"><table class="cmdtable"><tr><th>Command</th><th>Shows</th></tr><tr><td><code>journalctl</code></td><td>everything, oldest first (<code>q</code> to quit)</td></tr><tr><td><code>journalctl -n</code></td><td>last 10 entries</td></tr><tr><td><code>journalctl -n 5</code></td><td>last 5 entries</td></tr><tr><td><code>journalctl -f</code></td><td><b>f</b>ollow, live logs. Stop with Ctrl+C</td></tr><tr><td><code>journalctl -r</code></td><td><b>r</b>everse, newest first</td></tr><tr><td><code>journalctl -p err</code></td><td>priority <b>err and more serious</b></td></tr><tr><td><code>journalctl -u sshd.service</code></td><td>one service (<code>-u</code> = unit)</td></tr><tr><td><code>journalctl -k</code></td><td>kernel messages only</td></tr><tr><td><code>journalctl --no-pager</code></td><td>print everything at once, no scrolling</td></tr></table></div><pre class="term"><span class="p">$ </span>sudo journalctl -n 3
+<span class="o">Nov 29 11:30:01 server1 CROND[2410]: (root) CMD (run-parts /etc/cron.hourly)</span>
+<span class="o">Nov 29 11:30:01 server1 run-parts[2413]: (/etc/cron.hourly) starting 0anacron</span>
+<span class="o">Nov 29 11:30:01 server1 run-parts[2419]: (/etc/cron.hourly) finished 0anacron</span>
+<span class="p">$ </span>sudo journalctl -p err -n 2
+<span class="o">Nov 29 09:10:14 server1 smartd[669]: DEVICESCAN failed: glob(3) aborted matching pattern /dev/discs/disc*</span>
+<span class="o">Nov 29 09:10:14 server1 smartd[669]: In the system's table of devices NO devices found to scan</span>
+<span class="p">$ </span>sudo journalctl -u sshd.service -n 3
+<span class="o">Nov 29 09:10:11 server1 sshd[850]: Server listening on 0.0.0.0 port 22.</span>
+<span class="o">Nov 29 10:58:02 server1 sshd[1796]: Accepted publickey for student from 192.168.1.20 port 43876 ssh2</span>
+<span class="o">Nov 29 10:58:02 server1 sshd[1796]: pam_unix(sshd:session): session opened for user student(uid=1000)</span></pre><div class="note"><b>Colours</b><code>journalctl</code> colours the output: <b>bold</b> = notice or warning, <span class="bad" style="color:var(--bad);font-weight:700">red</span> = error or worse. Root sees the full journal. A normal user sees only some entries, unless added to the <code>systemd-journal</code> group.</div><pre class="term"><span class="p">$ </span>ls /run/log/journal  <span class="c"># the journal files live here by default (RAM)</span>
+<span class="o">4ec03abd2f7b40118b1b357f479b3112</span>
+<span class="p">$ </span>ls /run/log/journal/4ec03abd2f7b40118b1b357f479b3112
+<span class="o">system.journal</span></pre><p>The folder name is the <b>machine ID</b> (a long hex number). The <code>.journal</code> files are binary, so never <code>cat</code> them.</p></section>
+<section id="filt"><h2><span class="n">7</span>Filter the journal: time and fields</h2><div class="why"><b>Why?</b> A server makes thousands of log lines every hour. Filters by <b>priority, time, service and field</b> take you to the one line you need.</div><h3>Filter by time</h3><pre class="term"><span class="p">$ </span>sudo journalctl --since today
+<span class="p">$ </span>sudo journalctl --since yesterday --until today
+<span class="p">$ </span>sudo journalctl --since "2026-11-29 09:00:00" --until "2026-11-29 10:00:00"
+<span class="p">$ </span>sudo journalctl --since 9:00:00  <span class="c"># today at 9:00</span>
+<span class="p">$ </span>sudo journalctl --since "-10min"  <span class="c"># last 10 minutes</span>
+<span class="p">$ </span>sudo journalctl --since "-1 hour"  <span class="c"># last hour</span></pre><div class="warn"><b>Quotes</b>A date with time has a space inside, so you <b>must use double quotes</b>: <code>--since "2026-11-29 09:00"</code>. Without time, the day starts at 00:00:00. Without a date, today is used.</div><div class="note"><b>Note</b>Times use the <b>server's time zone</b>. If the server is in UTC and you are in India (UTC +5:30), change the time or use <code>--utc</code> to show UTC.</div><h3>Filter by field</h3><p>Each journal entry has extra <b>fields</b>. Show them all with <code>-o verbose</code> (output verbose = full detail), then filter by any field.</p><pre class="term"><span class="p">$ </span>sudo journalctl -o verbose -n 1
+<span class="o">Sun 2026-11-29 11:30:01.625470 IST [s=e7623387430b...]</span>
+<span class="o">    PRIORITY=6</span>
+<span class="o">    SYSLOG_FACILITY=3</span>
+<span class="o">    SYSLOG_IDENTIFIER=systemd</span>
+<span class="o">    _UID=0</span>
+<span class="o">    _PID=1</span>
+<span class="o">    _COMM=systemd</span>
+<span class="o">    _EXE=/usr/lib/systemd/systemd</span>
+<span class="o">    _SYSTEMD_UNIT=init.scope</span>
+<span class="o">    MESSAGE=Removed slice User Slice of UID 1000.</span></pre><div class="tblwrap"><table class="cmdtable"><tr><th>Field</th><th>Meaning</th><th>Example</th></tr><tr><td><code>_COMM</code></td><td>command name (<b>comm</b>and)</td><td><code>journalctl _COMM=useradd</code></td></tr><tr><td><code>_EXE</code></td><td>path of the program file</td><td><code>journalctl _EXE=/usr/sbin/sshd</code></td></tr><tr><td><code>_PID</code></td><td>Process ID</td><td><code>journalctl _PID=1</code></td></tr><tr><td><code>_UID</code></td><td>User ID that ran the process</td><td><code>journalctl _UID=81</code></td></tr><tr><td><code>_SYSTEMD_UNIT</code></td><td>service (unit) that started it</td><td><code>journalctl _SYSTEMD_UNIT=sshd.service</code></td></tr></table></div><pre class="term"><span class="p">$ </span>sudo journalctl _COMM=useradd  <span class="c"># who created a user?</span>
+<span class="o">Nov 29 10:14:22 server1 useradd[3105]: new group: name=raj, GID=1002</span>
+<span class="o">Nov 29 10:14:22 server1 useradd[3105]: new user: name=raj, UID=1002, GID=1002, home=/home/raj, shell=/bin/bash</span>
+<span class="p">$ </span>sudo journalctl _COMM=groupadd  <span class="c"># who created a group?</span>
+<span class="o">Nov 29 10:20:05 server1 groupadd[3150]: group added to /etc/group: name=devs, GID=1003</span>
+<span class="p">$ </span>sudo journalctl _SYSTEMD_UNIT=sshd.service _PID=1796  <span class="c"># two different fields = AND</span>
+<span class="o">Nov 29 10:58:02 server1 sshd[1796]: Accepted publickey for student from 192.168.1.20 port 43876 ssh2</span></pre><div class="note"><b>Combine filters</b><b>Different</b> fields are joined with <b>AND</b> (both must match). The <b>same</b> field given twice is joined with <b>OR</b>. You can also mix options: <code>journalctl -u sshd -p err --since today</code>.</div><div class="note"><b>Real scenario: "SSH was failing at 10 AM"</b>Look at the SSH service in that half hour, then count the failed logins.</div><pre class="term"><span class="p">$ </span>sudo journalctl -u sshd --since "10:00" --until "10:30" -p warning
+<span class="p">$ </span>sudo grep "Failed password" /var/log/secure | tail -2
+<span class="o">Nov 29 10:12:03 server1 sshd[2210]: Failed password for invalid user admin from 203.0.113.9 port 51022 ssh2</span>
+<span class="o">Nov 29 10:12:09 server1 sshd[2212]: Failed password for invalid user admin from 203.0.113.9 port 51030 ssh2</span></pre><p>Someone from one IP address is guessing the user name <b>admin</b>. This is a brute-force attempt. Next step: block that IP and protect SSH.</p><h3>🎮 Build a journalctl command</h3><div class="calc"><label>Service <select id="bu"><option value="">any</option><option>sshd.service</option><option>crond.service</option><option>chronyd.service</option><option>NetworkManager.service</option></select></label>
+<label>Priority <select id="bp"><option value="">any</option><option>err</option><option>warning</option><option>info</option></select></label>
+<label>Time <select id="bt"><option value="">any</option><option>today</option><option>yesterday</option><option>-1 hour</option><option>-30min</option></select></label>
+<label>Boot <select id="bb"><option value="">all boots</option><option value=" -b">this boot</option><option value=" -b -1">previous boot</option></select></label>
+<div class="cmd" id="bout"></div></div></section>
+<section id="pers"><h2><span class="n">8</span>Keep the journal after a reboot</h2><div class="why"><b>Why?</b> By default the journal sits in RAM and <b>disappears at reboot</b>. If the server crashes and restarts, the evidence is gone. Make the journal <mark>persistent</mark> (saved on disk) to keep it.</div><svg class="dg" viewBox="0 0 900 300" role="img" aria-label="Volatile versus persistent journal"><defs><marker id="mk6" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><text class="bd" x="450" y="22" text-anchor="middle">DEFAULT: volatile journal (Storage=auto and no /var/log/journal folder)</text><rect class="bx" x="10" y="40" width="170" height="70" rx="10"/><text class="bd" x="95" y="80" text-anchor="middle">systemd-journald</text><line class="ar" x1="182" y1="75" x2="228" y2="75" marker-end="url(#mk6)"/><rect class="bs" x="230" y="40" width="250" height="70" rx="10"/><text class="bd" x="355" y="69" text-anchor="middle">/run/log/journal</text><text class="" x="355" y="91" text-anchor="middle">lives in RAM</text><line class="ar" x1="482" y1="75" x2="528" y2="75" marker-end="url(#mk6)"/><rect class="wn" x="530" y="40" width="120" height="70" rx="10"/><text class="bd" x="590" y="80" text-anchor="middle">Reboot</text><line class="ar" x1="652" y1="75" x2="698" y2="75" marker-end="url(#mk6)"/><rect class="wn" x="700" y="40" width="190" height="70" rx="10"/><text class="bd" x="795" y="80" text-anchor="middle">Logs are GONE</text><text class="bd" x="450" y="165" text-anchor="middle">PERSISTENT: folder /var/log/journal exists (or Storage=persistent)</text><rect class="bx" x="10" y="185" width="170" height="70" rx="10"/><text class="bd" x="95" y="225" text-anchor="middle">systemd-journald</text><line class="ar" x1="182" y1="220" x2="228" y2="220" marker-end="url(#mk6)"/><rect class="bs" x="230" y="185" width="250" height="70" rx="10"/><text class="bd" x="355" y="214" text-anchor="middle">/var/log/journal</text><text class="" x="355" y="236" text-anchor="middle">lives on disk</text><line class="ar" x1="482" y1="220" x2="528" y2="220" marker-end="url(#mk6)"/><rect class="bx" x="530" y="185" width="120" height="70" rx="10"/><text class="bd" x="590" y="225" text-anchor="middle">Reboot</text><line class="ar" x1="652" y1="220" x2="698" y2="220" marker-end="url(#mk6)"/><rect class="ok" x="700" y="185" width="190" height="70" rx="10"/><text class="bd" x="795" y="225" text-anchor="middle">Logs are KEPT</text><text class="sm" x="450" y="285" text-anchor="middle">Persistent = you can read what happened before the crash.</text></svg><div class="tblwrap"><table class=""><tr><th><code>Storage=</code></th><th>Meaning</th></tr><tr><td><code>persistent</code></td><td>always on disk. Creates <code>/var/log/journal</code> if it is missing</td></tr><tr><td><code>volatile</code></td><td>RAM only (<code>/run/log/journal</code>). Lost at reboot</td></tr><tr><td><code>auto</code> (default)</td><td>on disk <b>only if</b> the folder <code>/var/log/journal</code> already exists</td></tr><tr><td><code>none</code></td><td>store nothing</td></tr></table></div><h3>Method 1: edit the config file</h3><ol class="steps"><li><span>Look at <code>/etc/systemd/journald.conf</code>. If the file is empty, copy the default file into place first.</span></li><li><span>Open it as root and find the line <code>#Storage=auto</code>. <b>Remove the #</b> and change <code>auto</code> to <code>persistent</code>.</span></li><li><span>Restart the journal service.</span></li><li><span>Check that the folder exists.</span></li></ol><pre class="term"><span class="p">$ </span>sudo cp /usr/lib/systemd/journald.conf /etc/systemd/journald.conf  <span class="c"># only if the file is empty</span>
+<span class="p">$ </span>sudo vim /etc/systemd/journald.conf</pre><div class="file"><b>/etc/systemd/journald.conf  (change this one line)</b><pre>[Journal]
+<span class="add">Storage=persistent</span></pre></div><pre class="term"><span class="p">$ </span>sudo systemctl restart systemd-journald
+<span class="p">$ </span>ls /var/log/journal
+<span class="o">4ec03abd2f7b40118b1b357f479b3112</span>
+<span class="p">$ </span>ls /var/log/journal/4ec03abd2f7b40118b1b357f479b3112
+<span class="o">system.journal  user-1000.journal</span></pre><h3>Method 2: just make the folder (keep Storage=auto)</h3><p>With <code>Storage=auto</code>, creating the folder is enough. This is the quickest way.</p><pre class="term"><span class="p">$ </span>sudo mkdir /var/log/journal
+<span class="p">$ </span>sudo chgrp systemd-journal /var/log/journal
+<span class="p">$ </span>sudo chmod 2755 /var/log/journal  <span class="c"># 2 = setgid: new files get the systemd-journal group</span>
+<span class="p">$ </span>sudo systemctl restart systemd-journald  <span class="c"># NOT rsyslog</span>
+<span class="p">$ </span>sudo journalctl --flush  <span class="c"># copy what is in RAM to the disk now</span>
+<span class="p">$ </span>ls /var/log/journal
+<span class="o">4ec03abd2f7b40118b1b357f479b3112</span></pre><div class="note"><b>Which service?</b>Restart <code>systemd-journald</code> only. You do not need a reboot or <code>daemon-reload</code>. A common mistake is to restart <code>rsyslog</code> here.</div><h3>Read old boots</h3><svg class="dg" viewBox="0 0 900 175" role="img" aria-label="Boot numbers"><defs><marker id="mk7" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><rect class="bx" x="20" y="25" width="250" height="70" rx="10"/><text class="bd" x="145" y="54" text-anchor="middle">Boot -2</text><text class="" x="145" y="76" text-anchor="middle">two reboots ago</text><text class="bd" x="145" y="120" text-anchor="middle">journalctl -b -2</text><rect class="bs" x="325" y="25" width="250" height="70" rx="10"/><text class="bd" x="450" y="54" text-anchor="middle">Boot -1</text><text class="" x="450" y="76" text-anchor="middle">PREVIOUS boot</text><text class="bd" x="450" y="120" text-anchor="middle">journalctl -b -1</text><rect class="ok" x="630" y="25" width="250" height="70" rx="10"/><text class="bd" x="755" y="54" text-anchor="middle">Boot 0</text><text class="" x="755" y="76" text-anchor="middle">NOW (current boot)</text><text class="bd" x="755" y="120" text-anchor="middle">journalctl -b</text><text class="sm" x="450" y="158" text-anchor="middle">Negative number = count back from now. Needs a persistent journal.</text></svg><pre class="term"><span class="p">$ </span>journalctl --list-boots
+<span class="o">IDX BOOT ID                          FIRST ENTRY                 LAST ENTRY</span>
+<span class="o"> -2 27de3b0c8a2f4d1e9b6a7c5d1f0e2a31 Fri 2026-11-27 09:02:11 IST Fri 2026-11-27 21:44:52 IST</span>
+<span class="o"> -1 e7541c6d2b9a4f08a3d5e8b7c1f2a944 Sat 2026-11-28 09:15:08 IST Sat 2026-11-28 22:10:03 IST</span>
+<span class="o">  0 ee2c9a4b7d1e4c3fb8a05d6e2c1f7b30 Sun 2026-11-29 09:10:01 IST Sun 2026-11-29 11:40:20 IST</span>
+<span class="p">$ </span>sudo journalctl -b -1 -p err  <span class="c"># errors from the PREVIOUS boot: great after a crash</span></pre><h3>Size and rotation of the journal</h3><p>Even a persistent journal does not grow forever. It rotates by itself <b>monthly</b>. By default it stays under <b>10%</b> of the file system and leaves <b>15%</b> free. You can change this in <code>/etc/systemd/journald.conf</code>.</p><div class="file"><b>/etc/systemd/journald.conf  (optional lines, rotate more often)</b><pre>[Journal]
+Storage=persistent
+<span class="add">SystemMaxUse=300M</span>
+<span class="add">MaxFileSec=1week</span>
+<span class="add">MaxRetentionSec=1month</span></pre></div><div class="tblwrap"><table class="cmdtable"><tr><th>Setting</th><th>Meaning</th></tr><tr><td><code>SystemMaxUse=</code></td><td>maximum disk space the journal may use</td></tr><tr><td><code>MaxFileSec=</code></td><td>start a new journal file after this time (the "rotate more often" setting)</td></tr><tr><td><code>MaxRetentionSec=</code></td><td>delete entries older than this</td></tr></table></div><pre class="term"><span class="p">$ </span>journalctl --disk-usage
+<span class="o">Archived and active journals take up 112.0M in the file system.</span>
+<span class="p">$ </span>sudo journalctl --vacuum-size=500M  <span class="c"># shrink to 500 MB</span>
+<span class="p">$ </span>sudo journalctl --vacuum-time=2weeks  <span class="c"># delete entries older than 2 weeks</span></pre></section>
+<section id="time"><h2><span class="n">9</span>Accurate time: time zone, NTP and chrony</h2><div class="why"><b>Why?</b> Every log line has a time. If two servers show different times you cannot match their events. A wrong clock also breaks <b>certificates, logins and cron jobs</b>.</div><div class="two"><div class="box"><h3>🌐 NTP</h3><p><b>NTP</b> = Network Time Protocol. A way for a computer to ask another computer for the exact time.</p></div><div class="box"><h3>⏱️ chronyd</h3><p><b>chronyd</b> = the chrony daemon. The RHEL service that talks to NTP servers and keeps the clock right. Client tool: <code>chronyc</code>.</p></div><div class="box"><h3>🕰️ RTC and UTC</h3><p><b>RTC</b> = Real Time Clock (the hardware clock). <b>UTC</b> = Coordinated Universal Time, the world reference. Linux keeps the RTC in UTC.</p></div></div><svg class="dg" viewBox="0 0 900 150" role="img" aria-label="NTP stratum"><defs><marker id="mk9" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><rect class="bx" x="10" y="25" width="190" height="70" rx="10"/><text class="bd" x="105" y="54" text-anchor="middle">Stratum 0</text><text class="" x="105" y="76" text-anchor="middle">atomic or GPS clock</text><line class="ar" x1="202" y1="60" x2="238" y2="60" marker-end="url(#mk9)"/><rect class="bs" x="240" y="25" width="190" height="70" rx="10"/><text class="bd" x="335" y="54" text-anchor="middle">Stratum 1</text><text class="" x="335" y="76" text-anchor="middle">server on that clock</text><line class="ar" x1="432" y1="60" x2="468" y2="60" marker-end="url(#mk9)"/><rect class="bs" x="470" y="25" width="190" height="70" rx="10"/><text class="bd" x="565" y="54" text-anchor="middle">Stratum 2</text><text class="" x="565" y="76" text-anchor="middle">syncs from stratum 1</text><line class="ar" x1="662" y1="60" x2="698" y2="60" marker-end="url(#mk9)"/><rect class="ok" x="700" y="25" width="190" height="70" rx="10"/><text class="bd" x="795" y="54" text-anchor="middle">Stratum 3</text><text class="" x="795" y="76" text-anchor="middle">your server</text><text class="sm" x="450" y="130" text-anchor="middle">Lower stratum = closer to the real clock = better.</text></svg><h3>timedatectl: see and change time</h3><p><b>timedatectl</b> = time and date control.</p><pre class="term"><span class="p">$ </span>timedatectl
+<span class="o">               Local time: Sun 2026-11-29 11:45:05 IST</span>
+<span class="o">           Universal time: Sun 2026-11-29 06:15:05 UTC</span>
+<span class="o">                 RTC time: Sun 2026-11-29 06:15:05</span>
+<span class="o">                Time zone: Asia/Kolkata (IST, +0530)</span>
+<span class="o">System clock synchronized: yes</span>
+<span class="o">              NTP service: active</span>
+<span class="o">          RTC in local TZ: no</span></pre><div class="tblwrap"><table class="cmdtable"><tr><th>Line</th><th>Meaning</th></tr><tr><td>System clock synchronized: yes</td><td>the clock is in sync with an NTP server</td></tr><tr><td>NTP service: active</td><td>chronyd is running</td></tr><tr><td>RTC in local TZ: no</td><td>hardware clock is in UTC (correct for Linux)</td></tr></table></div><h3>Change the time zone</h3><pre class="term"><span class="p">$ </span>timedatectl list-timezones | grep -i kolkata
+<span class="o">Asia/Kolkata</span>
+<span class="p">$ </span>sudo timedatectl set-timezone America/Jamaica  <span class="c"># format: Continent/City</span>
+<span class="p">$ </span>timedatectl | grep "Time zone"
+<span class="o">                Time zone: America/Jamaica (EST, -0500)</span></pre><div class="note"><b>tzselect</b><b>tzselect</b> (time zone select) is a question-and-answer helper. It only <b>prints</b> the zone name, for example <code>America/Jamaica</code>. It <b>does not change</b> the system. You still run <code>timedatectl set-timezone</code>.</div><pre class="term"><span class="p">$ </span>tzselect
+<span class="o">Please select a continent, ocean, "coord", or "TZ".</span>
+<span class="o"> 1) Africa   2) Americas   3) Antarctica   4) Asia   ...</span>
+<span class="o">#? 2</span>
+<span class="o">Please select a country whose clocks agree with yours.</span>
+<span class="o">...</span>
+<span class="o">#? 30</span>
+<span class="o">Therefore TZ='America/Jamaica' will be used.</span>
+<span class="o">Is the above information OK?</span>
+<span class="o">1) Yes</span>
+<span class="o">2) No</span>
+<span class="o">#? 1</span>
+<span class="o">America/Jamaica</span></pre><h3>Set the time by hand (3 steps)</h3><pre class="term"><span class="p">$ </span>sudo timedatectl set-ntp false  <span class="c"># 1. switch off automatic sync, otherwise you get an error</span>
+<span class="p">$ </span>sudo timedatectl set-time "2026-11-29 12:00:00"  <span class="c"># 2. set the time</span>
+<span class="p">$ </span>sudo timedatectl set-ntp true  <span class="c"># 3. switch automatic sync back on</span></pre><div class="warn"><b>Careful</b>On a real server do not set the time by hand. Fix the NTP source instead. If <code>set-time</code> says "Automatic time synchronization is enabled", you skipped step 1.</div><h3>Use your own NTP server</h3><div class="file"><b>/etc/chrony.conf  (comment out the pool line, add your server)</b><pre>#pool 2.rhel.pool.ntp.org iburst
+<span class="add">server 192.168.1.200 iburst</span></pre></div><pre class="term"><span class="p">$ </span>sudo systemctl restart chronyd
+<span class="p">$ </span>chronyc sources -v
+<span class="o">MS Name/IP address         Stratum Poll Reach LastRx Last sample</span>
+<span class="o">===============================================================================</span>
+<span class="o">^* 192.168.1.200                3   6   377    14   +2957ns[+2244ns] +/-   25ms</span>
+<span class="p">$ </span>chronyc tracking | head -3
+<span class="o">Reference ID    : C0A801C8 (192.168.1.200)</span>
+<span class="o">Stratum         : 4</span>
+<span class="o">Ref time (UTC)  : Sun Nov 29 06:20:11 2026</span></pre><div class="tblwrap"><table class="cmdtable"><tr><th>Directive</th><th>Meaning</th></tr><tr><td><code>server</code></td><td>one NTP server (one stratum above you)</td></tr><tr><td><code>pool</code></td><td>a name that points to many servers</td></tr><tr><td><code>peer</code></td><td>a server at the same stratum</td></tr><tr><td><code>iburst</code></td><td>take four quick samples at start for a faster first sync</td></tr></table></div><div class="tblwrap"><table class="cmdtable"><tr><th>In <code>chronyc sources</code></th><th>Meaning</th></tr><tr><td><code>^*</code></td><td><b>Synchronized</b> to this server. This is the success sign</td></tr><tr><td><code>^+</code></td><td>a good backup source</td></tr><tr><td><code>^?</code></td><td>cannot be used</td></tr><tr><td>Reach <code>377</code></td><td>the last 8 checks all worked</td></tr></table></div><div class="tip"><b>Tip</b>To fix a big time error at once, run <code>sudo chronyc makestep</code>. It jumps the clock to the right time immediately.</div></section>
+<section id="lab"><h2><span class="n">10</span>Practice lab: put it all together</h2><div class="why"><b>Why?</b> This lab joins the whole chapter: time zone, journal, persistence and an rsyslog rule. Do it on your lab VM as the normal user with <code>sudo</code>.</div><div class="goal"><b>Goal:</b> Move the server to the <code>America/Jamaica</code> time zone, make the journal persistent, and save every <code>authpriv.alert</code> message in a new file <code>/var/log/auth-errors</code>.</div><ol class="steps"><li><span>Set the time zone and check it with <code>timedatectl</code>.</span></li><li><span>Show the log events of the last 30 minutes.</span></li><li><span>Make the journal persistent and prove it after a reboot.</span></li><li><span>Create the rsyslog rule file, restart rsyslog.</span></li><li><span>Send a test message and check the new file.</span></li></ol><h3>Step 1 and 2: time zone and last 30 minutes</h3><pre class="term"><span class="p">$ </span>sudo timedatectl set-timezone America/Jamaica
+<span class="p">$ </span>timedatectl | grep "Time zone"
+<span class="o">                Time zone: America/Jamaica (EST, -0500)</span>
+<span class="p">$ </span>journalctl --since "-30min"
+<span class="o">...output omitted...</span>
+<span class="o">Nov 29 00:25:23 serverb NetworkManager[1034]: &lt;info&gt;  [1764390323.4336] ...</span>
+<span class="o">lines 1-44/44 (END)</span></pre><h3>Step 3: persistent journal</h3><pre class="term"><span class="p">$ </span>sudo -i
+<span class="c"># mkdir /var/log/journal</span>
+<span class="c"># journalctl --flush</span>
+<span class="c"># systemctl restart systemd-journald</span>
+<span class="c"># systemctl reboot</span></pre><p>After the server is back, log in again and check:</p><pre class="term"><span class="p">$ </span>ls -l /var/log/journal
+<span class="o">total 4</span>
+<span class="o">drwxr-sr-x+ 2 root systemd-journal 53 Nov 29 00:30 da54d37671ac4429bcdfacfe7bebb5a1</span>
+<span class="p">$ </span>ls -l /var/log/journal/da54d37671ac4429bcdfacfe7bebb5a1
+<span class="o">-rw-r-----+ 1 root systemd-journal 8388608 Nov 29 00:35 system.journal</span>
+<span class="o">-rw-r-----+ 1 root root            8388608 Nov 29 00:35 user-1000.journal</span></pre><h3>Step 4 and 5: the new rule</h3><pre class="term"><span class="p">$ </span>sudo vim /etc/rsyslog.d/auth-errors.conf</pre><div class="file"><b>/etc/rsyslog.d/auth-errors.conf  (new file, one line)</b><pre><span class="add">authpriv.alert      /var/log/auth-errors</span></pre></div><pre class="term"><span class="p">$ </span>sudo systemctl restart rsyslog
+<span class="p">$ </span>logger -p authpriv.alert "Logging test authpriv.alert"
+<span class="p">$ </span>sudo tail /var/log/auth-errors
+<span class="o">Nov 29 00:53:41 serverb student[4058]: Logging test authpriv.alert</span></pre><div class="tip"><b>Why it works</b>Test with <code>alert</code>, not <code>notice</code>. The rule <code>authpriv.alert</code> matches only alert and emerg. A <code>notice</code> message would not appear in the file.</div></section>
+<section id="central" class="extra"><h2><span class="n">11</span>Central log server: send logs to another machine<span class="tag">Extra</span></h2><div class="why"><b>Why?</b> With many servers, you collect all logs on <b>one</b> machine. Then you search one place instead of logging in to every server. rsyslog does this with port <b>514</b>.</div><svg class="dg" viewBox="0 0 900 250" role="img" aria-label="Central log server"><defs><marker id="mk8" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><rect class="bx" x="10" y="20" width="220" height="70" rx="10"/><text class="bd" x="120" y="49" text-anchor="middle">Client 1</text><text class="" x="120" y="71" text-anchor="middle">*.*  @@192.168.2.200:514</text><rect class="bx" x="10" y="140" width="220" height="70" rx="10"/><text class="bd" x="120" y="169" text-anchor="middle">Client 2</text><text class="" x="120" y="191" text-anchor="middle">*.*  @@192.168.2.200:514</text><line class="ar" x1="232" y1="55" x2="338" y2="100" marker-end="url(#mk8)"/><line class="ar" x1="232" y1="175" x2="338" y2="135" marker-end="url(#mk8)"/><rect class="ok" x="340" y="70" width="260" height="100" rx="10"/><text class="bd" x="470" y="103" text-anchor="middle">Log server</text><text class="" x="470" y="125" text-anchor="middle">192.168.2.200</text><text class="" x="470" y="147" text-anchor="middle">listens on TCP 514</text><line class="ar" x1="602" y1="120" x2="668" y2="120" marker-end="url(#mk8)"/><rect class="bs" x="670" y="85" width="220" height="70" rx="10"/><text class="bd" x="780" y="114" text-anchor="middle">/var/log/messages</text><text class="" x="780" y="136" text-anchor="middle">one place for all logs</text><text class="sm" x="450" y="240" text-anchor="middle">@@ = TCP (reliable)    @ = UDP (faster, may lose messages)</text></svg><h3>Step 1: on the LOG SERVER (192.168.2.200)</h3><p>Open <code>/etc/rsyslog.conf</code>. Find these two lines and <b>remove the # in front</b> of both:</p><div class="file"><b>/etc/rsyslog.conf  (remove the # from these two lines)</b><pre><span class="add">module(load="imtcp")</span>
+<span class="add">input(type="imtcp" port="514")</span></pre></div><pre class="term"><span class="p">$ </span>sudo firewall-cmd --permanent --add-port=514/tcp
+<span class="o">success</span>
+<span class="p">$ </span>sudo firewall-cmd --reload
+<span class="o">success</span>
+<span class="p">$ </span>sudo systemctl restart rsyslog
+<span class="p">$ </span>sudo ss -tlnp | grep 514
+<span class="o">LISTEN 0 25 0.0.0.0:514 0.0.0.0:* users:(("rsyslogd",pid=912,fd=7))</span></pre><h3>Step 2: on each CLIENT</h3><div class="file"><b>/etc/rsyslog.d/remote.conf  (new file, one line)</b><pre><span class="add">*.*      @@192.168.2.200:514</span></pre></div><pre class="term"><span class="p">$ </span>sudo systemctl restart rsyslog
+<span class="p">$ </span>logger "hello central server"</pre><h3>Step 3: check on the SERVER</h3><pre class="term"><span class="p">$ </span>sudo grep "hello central" /var/log/messages
+<span class="o">Nov 29 11:30:14 client1 student[2211]: hello central server</span></pre><div class="note"><b>Port</b>The host name in the line (<b>client1</b>) shows which machine sent it. Use the <b>same port on both sides</b>. If you choose a port other than 514, you must also open it in the firewall and tell SELinux, for example <code>semanage port -a -t syslogd_port_t -p tcp 515</code>.</div></section>
+<section id="interview"><h2><span class="n">12</span>Interview questions</h2><div class="why"><b>Why?</b> Interviewers ask short theory questions about logs. Click a question, answer in your own words, then check.</div><details><summary>What is the difference between rsyslog and systemd-journald?</summary><div class="ans"><b>journald</b> collects all messages and keeps them in a binary journal (RAM by default). Read it with <code>journalctl</code>. <b>rsyslog</b> reads messages from journald, sorts them by facility and priority, and writes plain text files in <code>/var/log</code> that stay after reboot.</div></details><details><summary>A user cannot log in by SSH. Where do you look?</summary><div class="ans"><code>/var/log/secure</code> for failed passwords, and <code>journalctl -u sshd --since today</code> for the service. Also check the service with <code>systemctl status sshd</code>.</div></details><details><summary>What are facility and priority?</summary><div class="ans">Two labels on every message. <b>Facility</b> = who sent it (kern, mail, authpriv, cron, local0 to local7). <b>Priority</b> = how serious (emerg 0 to debug 7). A rule like <code>authpriv.alert</code> matches alert and emerg.</div></details><details><summary>Does the journal survive a reboot? How do you keep it?</summary><div class="ans">Not by default, it is in <code>/run/log/journal</code> (RAM). Set <code>Storage=persistent</code> in <code>/etc/systemd/journald.conf</code> and restart <code>systemd-journald</code>, or create the folder <code>/var/log/journal</code> with <code>Storage=auto</code>.</div></details><details><summary>The server crashed and rebooted. How do you find the reason?</summary><div class="ans">If the journal is persistent: <code>journalctl -b -1 -p err</code> shows errors from the previous boot. Also check <code>journalctl -b -1 -n 50</code> for the last lines before the crash. If it is not persistent, the logs are lost, so make it persistent now.</div></details><details><summary>How do you stop logs from filling the disk?</summary><div class="ans">Use <b>logrotate</b> for text logs (weekly, rotate 4, compress). For the journal, set <code>SystemMaxUse=</code> or run <code>journalctl --vacuum-size=500M</code>. Find big files with <code>du -sh /var/log/* | sort -h</code>.</div></details><details><summary>How do you see only SSH errors from the last hour?</summary><div class="ans"><code>journalctl -u sshd.service -p err --since "-1 hour"</code></div></details><details><summary>What does <code>*.info;mail.none;authpriv.none;cron.none</code> mean?</summary><div class="ans">Log everything of priority info and more serious, but <b>exclude</b> mail, authpriv and cron messages. Those have their own files. It goes to <code>/var/log/messages</code>.</div></details><details><summary>How do you test a new rsyslog rule?</summary><div class="ans">Restart rsyslog, then use <code>logger -p facility.priority "text"</code> and read the destination file with <code>tail</code>. Use <code>rsyslogd -N1</code> to check the syntax.</div></details><details><summary>Why must all servers have the same time?</summary><div class="ans">Logs are matched by time. Different clocks make it impossible to follow one event across servers. Certificates, Kerberos and cron also break. Use <b>NTP</b> with <b>chronyd</b>.</div></details><details><summary>What is a stratum?</summary><div class="ans">The distance from the real time source. Stratum 0 is an atomic or GPS clock. Stratum 1 is attached to it. Each step down adds one. Lower is better.</div></details><details><summary>How do you send logs to a central server?</summary><div class="ans">On the server enable <code>imtcp</code> on port 514 in <code>/etc/rsyslog.conf</code> and open the firewall. On each client add <code>*.* @@SERVER:514</code> in <code>/etc/rsyslog.d/remote.conf</code>. <code>@@</code> = TCP, <code>@</code> = UDP.</div></details></section>
+<section id="exam"><h2><span class="n">13</span>Exam steps and common errors</h2><div class="why"><b>Why?</b> Follow the same order every time and you will not forget a step.</div><h3>Persistent journal</h3><ol class="steps"><li><span><code>sudo mkdir /var/log/journal</code> (or set <code>Storage=persistent</code>).</span></li><li><span><code>sudo systemctl restart systemd-journald</code></span></li><li><span><code>ls /var/log/journal</code> to check. Reboot if the task says so, then check again.</span></li></ol><h3>New rsyslog rule</h3><ol class="steps"><li><span>Create <code>/etc/rsyslog.d/NAME.conf</code> with <code>facility.priority   /path/file</code>.</span></li><li><span><code>sudo systemctl restart rsyslog</code></span></li><li><span><code>logger -p facility.priority "test"</code>, then <code>tail /path/file</code>.</span></li></ol><h3>Time zone and NTP</h3><ol class="steps"><li><span><code>timedatectl list-timezones | grep -i city</code> to get the exact name.</span></li><li><span><code>sudo timedatectl set-timezone Continent/City</code></span></li><li><span>For NTP: edit <code>/etc/chrony.conf</code>, <code>systemctl restart chronyd</code>, check with <code>chronyc sources</code>.</span></li></ol><div class="tip"><b>Exact words</b>Exams accept the right result. File names, facility, priority and zone names must be exact.</div><h3>Common errors</h3><div class="tblwrap"><table class=""><tr><th>You see</th><th>Reason</th><th>Fix</th></tr><tr><td>New rule does nothing</td><td>rsyslog not restarted, or a typo in the facility or priority</td><td>restart rsyslog, run <code>rsyslogd -N1</code></td></tr><tr><td>Message not in the file</td><td>tested with a priority lower than the rule</td><td>test with the same priority or a more serious one</td></tr><tr><td><code>-- No entries --</code> for an old boot</td><td>the journal is not persistent</td><td>make it persistent; only new boots are kept</td></tr><tr><td>Journal still empty after the edit</td><td>left the <code>#</code> in front of <code>Storage</code>, or restarted rsyslog by mistake</td><td>remove #, restart <code>systemd-journald</code></td></tr><tr><td><code>journalctl</code> shows few entries as normal user</td><td>no permission for the whole journal</td><td>use <code>sudo</code> or join <code>systemd-journal</code></td></tr><tr><td><code>Failed to set time: Automatic time synchronization is enabled</code></td><td>NTP is on</td><td><code>timedatectl set-ntp false</code> first</td></tr><tr><td><code>Failed to set time zone: Invalid time zone</code></td><td>wrong name or spelling</td><td>find the name with <code>list-timezones | grep</code></td></tr><tr><td>Zone did not change after <code>tzselect</code></td><td><code>tzselect</code> only prints a name</td><td>use <code>timedatectl set-timezone</code></td></tr><tr><td>Remote logs do not arrive</td><td>firewall closed, <code>imtcp</code> still commented, or different ports</td><td>open 514/tcp, remove the #, use the same port</td></tr></table></div><p><b>Typos to avoid:</b> <code>/var/log/message</code> (no s), <code>persistant</code>, <code>timedate</code>, <code>/etc/systemd/journal.conf</code>.</p></section>
+<section id="cheat"><h2><span class="n">14</span>All commands in one list</h2><div class="why"><b>Why?</b> One page to revise before the exam or an interview.</div><div class="tblwrap"><table class="cmdtable"><tr><th>Command</th><th>Use</th></tr><tr><td><code>tail -f /var/log/secure</code></td><td>watch a log live</td></tr><tr><td><code>grep "text" FILE</code></td><td>search a log file</td></tr><tr><td><code>logger -p local5.info "text"</code></td><td>send a test log message</td></tr><tr><td><code>rsyslogd -N1</code></td><td>check rsyslog config</td></tr><tr><td><code>systemctl restart rsyslog</code></td><td>apply new rsyslog rules</td></tr><tr><td><code>logrotate -d FILE</code></td><td>dry run of log rotation</td></tr><tr><td><code>journalctl -n 5</code></td><td>last 5 entries</td></tr><tr><td><code>journalctl -f</code></td><td>live journal</td></tr><tr><td><code>journalctl -p err</code></td><td>err and more serious</td></tr><tr><td><code>journalctl -u NAME</code></td><td>one service</td></tr><tr><td><code>journalctl -k</code></td><td>kernel messages</td></tr><tr><td><code>journalctl --since "-1 hour"</code></td><td>time filter (use quotes)</td></tr><tr><td><code>journalctl -o verbose</code></td><td>show all fields</td></tr><tr><td><code>journalctl _COMM=useradd</code></td><td>filter by field</td></tr><tr><td><code>journalctl -b -1</code></td><td>previous boot</td></tr><tr><td><code>journalctl --list-boots</code></td><td>list known boots</td></tr><tr><td><code>journalctl --flush</code></td><td>move journal from RAM to disk</td></tr><tr><td><code>journalctl --disk-usage</code></td><td>journal size</td></tr><tr><td><code>journalctl --vacuum-size=500M</code></td><td>shrink the journal</td></tr><tr><td><code>systemctl restart systemd-journald</code></td><td>apply journald.conf</td></tr><tr><td><code>timedatectl</code></td><td>show time and zone</td></tr><tr><td><code>timedatectl list-timezones</code></td><td>all zone names</td></tr><tr><td><code>timedatectl set-timezone ZONE</code></td><td>change time zone</td></tr><tr><td><code>timedatectl set-ntp false|true</code></td><td>NTP off or on</td></tr><tr><td><code>timedatectl set-time "DATE TIME"</code></td><td>set time by hand</td></tr><tr><td><code>tzselect</code></td><td>helper that prints a zone name</td></tr><tr><td><code>chronyc sources -v</code></td><td>list NTP servers</td></tr><tr><td><code>chronyc tracking</code></td><td>sync details</td></tr><tr><td><code>chronyc makestep</code></td><td>fix the clock now</td></tr></table></div><div class="tblwrap"><table class="cmdtable"><tr><th>File</th><th>Use</th></tr><tr><td><code>/etc/rsyslog.conf</code> and <code>/etc/rsyslog.d/*.conf</code></td><td>rsyslog rules</td></tr><tr><td><code>/etc/logrotate.conf</code> and <code>/etc/logrotate.d/</code></td><td>log rotation</td></tr><tr><td><code>/etc/systemd/journald.conf</code></td><td>journal settings (Storage=)</td></tr><tr><td><code>/etc/chrony.conf</code></td><td>NTP servers for chronyd</td></tr><tr><td><code>/var/log/journal/</code> and <code>/run/log/journal/</code></td><td>persistent and volatile journal</td></tr></table></div></section>
+<section id="quiz"><h2><span class="n">15</span>Quiz: test yourself</h2><p class="lead">39 multiple-choice questions. Click an answer to see right or wrong with a short reason.</p><div class="qbar"><span id="prog">Answered: 0 / 39</span><span id="sc">Correct: 0</span><button class="btn" id="rs" type="button">Restart quiz</button></div><div id="qs"></div><div id="result" role="status"></div></section>
+<footer>RH134 &middot; Chapter 5 &middot; Analyzing and Storing Logs</footer></div>
 <script>
-var RUL={authpriv:'/var/log/secure',cron:'/var/log/cron',mail:'/var/log/maillog',local7:'/var/log/boot.log'},P=['emerg','alert','crit','err','warning','notice','info','debug'];
-function dest(){var f=document.getElementById('fac').value,p=document.getElementById('pri').value,n=P.indexOf(p),o=[];
-if(RUL[f])o.push(RUL[f]);if(n<=6&&!RUL[f]||(n<=6&&f=='local7'))o.push('/var/log/messages');
-if(f=='uucp'&&n<=2)o.push('/var/log/spooler');if(n==0)o.push('every logged-in terminal');
-if(f=='local7'&&n<=6&&o.indexOf('/var/log/messages')<0)o.push('/var/log/messages');
-document.getElementById('dest').textContent=f+'.'+p+'  →  '+(o.length?o.join('  +  '):'not saved by default rules (debug is below info)')}
-document.getElementById('fac').onchange=dest;document.getElementById('pri').onchange=dest;dest();
-var Q=[
-["Which logging system writes plain text files in /var/log?",["systemd-journald","rsyslog","chronyd","auditd"],1,"rsyslog writes text files. journald keeps a binary journal."],
-["Which file records SSH logins, sudo use and failed passwords?",["/var/log/messages","/var/log/cron","/var/log/secure","/var/log/boot.log"],2,"/var/log/secure holds authentication and security events."],
-["Is the default journal on RHEL still there after a reboot?",["Yes","No, it is in RAM (/run/log/journal)","Only for root","Only errors"],1,"By default it is volatile. You must make it persistent."],
-["Which is MORE serious?",["warning","notice","err","info"],2,"err is 3, warning is 4. Lower number is more serious."],
-["What does <code>*.info</code> match?",["Only info","Info and everything more serious","Only errors","Everything including debug"],1,"A priority also matches all more serious levels."],
-["Which port does rsyslog use for remote logging by default?",["22","80","514","443"],2,"514, TCP or UDP."],
-["In rsyslog, what does <code>@@</code> mean in <code>*.* @@192.168.2.200:514</code>?",["UDP","TCP","Local file","Mail"],1,"@@ is TCP, a single @ is UDP."],
-["After adding a new file in /etc/rsyslog.d/ you must:",["Reboot only","systemctl restart rsyslog","chmod 777 it","Nothing"],1,"rsyslog reads its rules only when it starts."],
-["Which command sends a test message to the authpriv facility?",["logger -p authpriv.notice \"hi\"","echo hi > secure","journalctl hi","tail hi"],0,"logger -p facility.priority \"text\"."],
-["Which command shows only error and worse messages of the SSH service?",["journalctl -u sshd -p err","journalctl sshd err","cat sshd","journalctl -f sshd"],0,"-u picks the unit, -p err picks the priority."],
-["Why does <code>--since \"2026-11-01 09:00\"</code> need quotes?",["It is a number","It contains a space","It is a path","It does not"],1,"The space would split it into two arguments."],
-["Which setting keeps the journal after reboot?",["Storage=volatile","Storage=none","Storage=persistent","Storage=ram"],2,"persistent writes to /var/log/journal."],
-["Which file do you edit to change journald storage?",["/etc/systemd/journald.conf","/etc/rsyslog.conf","/var/log/journal","/etc/chrony.conf"],0,"/etc/systemd/journald.conf, then restart systemd-journald."],
-["You want errors from BEFORE the last reboot. Use:",["journalctl -b","journalctl -b -1 -p err","journalctl -b 0","journalctl -k"],1,"-b -1 is the previous boot (needs a persistent journal)."],
-["What does NTP do?",["Encrypts traffic","Synchronizes clocks over the network","Rotates logs","Starts services"],1,"Network Time Protocol keeps clocks accurate."],
-["Which command changes the system time zone?",["tzselect","timedatectl set-timezone Asia/Kolkata","date -z","chronyc zone"],1,"tzselect only prints a name and changes nothing."],
-["timedatectl set-time fails with 'Automatic time synchronization is enabled'. Fix:",["Reboot","timedatectl set-ntp false first","Delete chrony","Use root"],1,"Turn NTP off, set the time, turn it back on."],
-["In chronyc sources, what does <code>^*</code> mean?",["Server unreachable","Synchronized to this server","Peer","Local clock"],1,"The star marks the current best source: success."],
-["Which file lists the NTP servers for chronyd?",["/etc/chrony.conf","/etc/ntp.log","/etc/hosts","/etc/timezone"],0,"Edit /etc/chrony.conf, then restart chronyd."],
-["What does <code>iburst</code> do?",["Encrypts time","Takes four quick samples at start for faster sync","Bans a server","Rotates logs"],1,"It speeds up the first synchronization."]];
-var ans,right,done;
-function build(){ans={};right=0;done=0;var qb=document.getElementById('qbox');qb.innerHTML='';
-Q.forEach(function(q,i){var h='<div class="q" id="q'+i+'"><b>'+(i+1)+'. '+q[0]+'</b>';q[1].forEach(function(o,j){h+='<button class="opt" onclick="pick('+i+','+j+')">'+o+'</button>'});qb.innerHTML+=h+'<div class="ex"></div></div>'});
-document.getElementById('sc').textContent='Score: 0 / 0 answered'}
-function pick(i,j){if(ans[i]!==undefined)return;ans[i]=j;var q=Q[i],bs=document.querySelectorAll('#q'+i+' .opt');
-for(var k=0;k<bs.length;k++){bs[k].disabled=true;if(k==q[2])bs[k].className='opt good';else if(k==j)bs[k].className='opt bad'}
-var b=document.getElementById('q'+i),e=b.querySelector('.ex');e.style.display='block';
-e.innerHTML=(j==q[2]?'✅ Correct! ':'❌ Wrong. Right answer: '+q[1][q[2]]+'. ')+q[3];
-done++;if(j==q[2])right++;
-document.getElementById('sc').textContent='Score: '+right+' / '+done+' answered'+(done==Q.length?'  ·  Final: '+Math.round(right/Q.length*100)+'%':'')}
+const Q=[{"q": "What is the full form of NTP?", "o": ["New Time Program", "Network Transfer Protocol", "Network Time Protocol", "Node Time Process"], "a": 2, "e": "NTP = Network Time Protocol."}, {"q": "Which service writes plain text log files in /var/log?", "o": ["systemd-journald", "chronyd", "crond", "rsyslog"], "a": 3, "e": "rsyslog writes text files. journald keeps a binary journal."}, {"q": "Where is the journal stored by default?", "o": ["/var/log/journal", "/run/log/journal (RAM)", "/etc/systemd", "/var/log/messages"], "a": 1, "e": "By default it is volatile and lost at reboot."}, {"q": "Which file records failed SSH passwords and sudo use?", "o": ["/var/log/boot.log", "/var/log/cron", "/var/log/secure", "/var/log/messages"], "a": 2, "e": "/var/log/secure holds login and security events."}, {"q": "Which file has messages about scheduled jobs?", "o": ["/var/log/secure", "/var/log/cron", "/var/log/maillog", "/var/log/dnf.log"], "a": 1, "e": "cron messages go to /var/log/cron."}, {"q": "Which is MORE serious?", "o": ["warning", "info", "crit", "err"], "a": 2, "e": "crit is 2, err is 3. A lower number is more serious."}, {"q": "What does <code>*.info</code> match?", "o": ["only info", "everything including debug", "only errors", "info and everything more serious"], "a": 3, "e": "A priority also matches all more serious levels."}, {"q": "What is the number of the debug priority?", "o": ["6", "7", "3", "0"], "a": 1, "e": "debug is 7, the least serious."}, {"q": "What does <code>authpriv.* /var/log/secure</code> do?", "o": ["sends all errors to secure", "deletes authpriv logs", "sends all authpriv messages to /var/log/secure", "mails the secure file"], "a": 2, "e": "facility.priority, spaces, destination."}, {"q": "In <code>*.info;mail.none;cron.none</code>, what does <code>mail.none</code> do?", "o": ["sends mail to nobody", "logs only mail", "turns off the mail server", "excludes mail messages from this rule"], "a": 3, "e": "none removes that facility from the rule."}, {"q": "After adding a file in /etc/rsyslog.d/ you must:", "o": ["do nothing", "run systemctl restart rsyslog", "reboot only", "run chmod 777 on it"], "a": 1, "e": "rsyslog reads its rules only when it starts."}, {"q": "Which command sends a test message to facility local5?", "o": ["tail -p local5", "echo test > local5", "journalctl local5", "logger -p local5.info \"test\""], "a": 3, "e": "logger -p facility.priority \"text\"."}, {"q": "Which command shows live journal entries?", "o": ["journalctl -k", "journalctl -r", "journalctl -f", "journalctl -n"], "a": 2, "e": "-f follows, like tail -f."}, {"q": "Which command shows the last 5 journal entries?", "o": ["journalctl -f 5", "journalctl --last 5", "journalctl -n 5", "journalctl -p 5"], "a": 2, "e": "-n sets the number of lines."}, {"q": "Which command shows only error and worse messages?", "o": ["journalctl -u err", "journalctl --err", "journalctl -k err", "journalctl -p err"], "a": 3, "e": "-p picks the priority."}, {"q": "Which command shows only the sshd service?", "o": ["journalctl -u sshd.service", "journalctl -p sshd", "journalctl -k sshd", "journalctl -f sshd"], "a": 0, "e": "-u picks the unit (service)."}, {"q": "Why does <code>--since \"2026-11-29 09:00\"</code> need quotes?", "o": ["it contains a space", "it does not need them", "it is a number", "it is a path"], "a": 0, "e": "The space would split it into two words."}, {"q": "Which option shows all fields of a journal entry?", "o": ["--fields", "-o verbose", "-p all", "-f full"], "a": 1, "e": "Output verbose shows every field."}, {"q": "Which command shows who created a user?", "o": ["journalctl --user useradd", "journalctl _COMM=useradd", "journalctl -p useradd", "journalctl -u useradd"], "a": 1, "e": "_COMM filters by command name."}, {"q": "<code>journalctl _SYSTEMD_UNIT=sshd.service _PID=1796</code> uses which logic for the two fields?", "o": ["NOT", "OR, either matches", "XOR", "AND, both must match"], "a": 3, "e": "Different fields are joined with AND."}, {"q": "What does logrotate do?", "o": ["renames old logs, starts new ones, deletes the oldest", "sends logs to a server", "encrypts logs", "starts rsyslog"], "a": 0, "e": "It keeps logs from filling the disk."}, {"q": "With <code>weekly</code> and <code>rotate 4</code>, how long are old logs kept?", "o": ["1 day", "about 4 weeks", "forever", "1 year"], "a": 1, "e": "4 weekly copies are kept."}, {"q": "Which setting makes the journal persistent?", "o": ["Storage=ram", "Storage=volatile", "Storage=none", "Storage=persistent"], "a": 3, "e": "persistent writes to /var/log/journal."}, {"q": "Which file do you edit to change journal storage?", "o": ["/etc/chrony.conf", "/etc/systemd/journald.conf", "/var/log/journal", "/etc/rsyslog.conf"], "a": 1, "e": "Then restart systemd-journald."}, {"q": "<code>/etc/systemd/journald.conf</code> is empty. What do you do first?", "o": ["reboot", "copy /usr/lib/systemd/journald.conf into it", "delete the file", "edit /etc/rsyslog.conf"], "a": 1, "e": "The default file has the commented Storage line to edit."}, {"q": "Which service do you restart after changing journald.conf?", "o": ["crond", "rsyslog", "chronyd", "systemd-journald"], "a": 3, "e": "The journal is handled by systemd-journald."}, {"q": "What does <code>Storage=auto</code> do?", "o": ["persistent only if /var/log/journal exists", "always persistent", "deletes logs", "never saves"], "a": 0, "e": "That is why mkdir /var/log/journal is enough."}, {"q": "Which command shows errors from the PREVIOUS boot?", "o": ["journalctl -b -1 -p err", "journalctl -b 1 -p err", "journalctl -k -p err", "journalctl --old"], "a": 0, "e": "-b -1 = previous boot. It needs a persistent journal."}, {"q": "Which command lists all boots in the journal?", "o": ["journalctl -b all", "journalctl --boots", "journalctl -L", "journalctl --list-boots"], "a": 3, "e": "It shows index, boot ID and time range."}, {"q": "Which command shows how much space the journal uses?", "o": ["du journal", "journalctl --disk-usage", "journalctl --size", "journalctl -d"], "a": 1, "e": "It prints the total size."}, {"q": "Which command changes the time zone?", "o": ["chronyc zone", "tzselect Asia/Kolkata", "date -z Asia/Kolkata", "timedatectl set-timezone Asia/Kolkata"], "a": 3, "e": "tzselect only prints a name."}, {"q": "<code>timedatectl set-time</code> says automatic synchronization is enabled. Fix:", "o": ["timedatectl set-ntp false, then set the time", "reboot", "delete chrony.conf", "use root"], "a": 0, "e": "Turn NTP off, set the time, turn it on again."}, {"q": "In <code>chronyc sources</code> what does <code>^*</code> mean?", "o": ["local clock", "server unreachable", "synchronized to this server", "backup source"], "a": 2, "e": "The star marks the current best source."}, {"q": "Which file lists the NTP servers for chronyd?", "o": ["/etc/ntp.log", "/etc/timezone", "/etc/chrony.conf", "/etc/hosts"], "a": 2, "e": "Edit it, then restart chronyd."}, {"q": "What does <code>iburst</code> do?", "o": ["encrypts time", "bans a server", "takes quick samples at start for a faster sync", "rotates logs"], "a": 2, "e": "It speeds up the first synchronization."}, {"q": "Which stratum is best?", "o": ["the highest number", "all are equal", "the lowest number", "stratum 16"], "a": 2, "e": "Lower stratum = closer to the real clock."}, {"q": "In <code>*.* @@192.168.2.200:514</code>, what does <code>@@</code> mean?", "o": ["send over TCP", "write to a local file", "send over UDP", "send mail"], "a": 0, "e": "@@ is TCP, a single @ is UDP."}, {"q": "<b>Scenario:</b> the rule is <code>authpriv.alert /var/log/auth-errors</code>. You run <code>logger -p authpriv.notice \"hi\"</code>. What happens?", "o": ["rsyslog crashes", "it appears in auth-errors", "it is sent by mail", "it does not appear in auth-errors"], "a": 3, "e": "notice is less serious than alert, so the rule does not match."}, {"q": "<b>Scenario:</b> the server crashed last night and rebooted. Which command gives the best clue?", "o": ["journalctl -b -1 -p err", "journalctl -f", "tail /var/log/cron", "timedatectl"], "a": 0, "e": "It shows errors from the boot before the crash (persistent journal needed)."}];
+const N=Q.length,qs=document.getElementById("qs"),prog=document.getElementById("prog"),sc=document.getElementById("sc"),res=document.getElementById("result");
+let done=0,good=0;
+function build(){
+ qs.innerHTML="";done=0;good=0;res.style.display="none";upd();
+ Q.forEach((it,i)=>{
+  const c=document.createElement("div");c.className="qcard";
+  const h=document.createElement("h3");h.innerHTML="<span>Q"+(i+1)+".</span>"+it.q;c.appendChild(h);
+  const ex=document.createElement("div");ex.className="exp";
+  const bs=[];
+  it.o.forEach((t,j)=>{
+   const b=document.createElement("button");b.type="button";b.className="opt";b.textContent=t;
+   b.onclick=()=>{
+    bs.forEach(x=>x.disabled=true);
+    bs[it.a].classList.add("right");
+    if(j===it.a){good++;ex.innerHTML="<b>Right.</b> "+it.e}else{b.classList.add("wrong");ex.innerHTML="<b>Not quite.</b> "+it.e}
+    ex.classList.add("show");done++;upd();
+    if(done===N)finish();
+   };
+   bs.push(b);c.appendChild(b);
+  });
+  c.appendChild(ex);qs.appendChild(c);
+ });
+}
+function upd(){prog.textContent="Answered: "+done+" / "+N;sc.textContent="Correct: "+good}
+function finish(){
+ const p=Math.round(good*100/N);
+ let m=p>=85?"Great work. You know this chapter.":p>=60?"Good. Read the questions you missed again.":"Read the chapter once more, then retry.";
+ res.innerHTML="<b>Final score: "+good+" / "+N+" ("+p+"%)</b><br>"+m;
+ res.style.display="block";res.scrollIntoView({behavior:"smooth",block:"center"});
+}
+document.getElementById("rs").onclick=()=>{build();document.getElementById("quiz").scrollIntoView({behavior:"smooth"})};
 build();
-</script>
-</body></html>
+(function(){
+ const P=["emerg","alert","crit","err","warning","notice","info","debug"];
+ const fac=document.getElementById("fac"),pri=document.getElementById("pri"),out=document.getElementById("dest");
+ function dest(){
+  const f=fac.value,n=P.indexOf(pri.value),o=[];
+  if(!["mail","authpriv","cron"].includes(f)&&n<=6)o.push("/var/log/messages");
+  if(f==="authpriv")o.push("/var/log/secure");
+  if(f==="mail")o.push("/var/log/maillog");
+  if(f==="cron")o.push("/var/log/cron");
+  if(f==="local7")o.push("/var/log/boot.log");
+  if((f==="news")&&n<=2)o.push("/var/log/spooler");
+  if(n===0)o.push("the screen of every logged-in user");
+  out.innerHTML="<code>"+f+"."+pri.value+"</code> &rarr; "+(o.length?o.map(x=>"<b>"+x+"</b>").join(" + "):"<b>not saved</b> by the standard rules (debug is below info)");
+ }
+ fac.onchange=dest;pri.onchange=dest;dest();
+ const bu=document.getElementById("bu"),bp=document.getElementById("bp"),bt=document.getElementById("bt"),bb=document.getElementById("bb"),bo=document.getElementById("bout");
+ function cmd(){
+  let c="sudo journalctl"+bb.value;
+  if(bu.value)c+=" -u "+bu.value;
+  if(bp.value)c+=" -p "+bp.value;
+  if(bt.value)c+=' --since "'+bt.value+'"';
+  bo.textContent="$ "+c;
+ }
+ [bu,bp,bt,bb].forEach(x=>x.onchange=cmd);cmd();
+})();
+</script></body></html>

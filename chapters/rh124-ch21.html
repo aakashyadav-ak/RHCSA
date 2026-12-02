@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RH124 Ch21: Analyzing Servers and Getting Support</title>
+<style>
+:root{--bg:#eef2f5;--card:#fff;--ink:#12263a;--mute:#5d6f80;--line:#d5dde4;--track:#c3cfda;--ok:#12805c;--accent:#0f7b8a;--c:#2fa39e;--c-soft:#e1f5f4;--warn:#b4570a;--warn-soft:#fdf0e1;--tip:#12805c;--tip-soft:#e2f4ec;--bad:#b3261e;--bad-soft:#fbe9e7;--mark:#fff0a8;--term:#0f1b27;--term-ink:#d7e3ee;--term-p:#6fd3a0;--term-o:#8da0b1;--term-c:#e6b455;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1822;--card:#16232f;--ink:#e8eef3;--mute:#8da0b1;--line:#27394a;--track:#33485b;--ok:#3cc790;--accent:#4fc3d2;--c:#55c9c4;--c-soft:#143533;--warn:#f0a35a;--warn-soft:#33261a;--tip:#3cc790;--tip-soft:#15302a;--bad:#f2867f;--bad-soft:#3a1d1b;--mark:#5a4a10;--term:#08111a;--term-ink:#d7e3ee;--term-p:#6fd3a0;--term-o:#8da0b1;--term-c:#e6b455;color-scheme:dark}}
+:root{--hero-bg:#12263a;--hero-text:#f3f6f8;--hero-mute:#b9c7d3}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",system-ui,sans-serif;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:32px 32px;background-attachment:fixed}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 72px}
+h1,h2,h3{font-family:Rockwell,"Roboto Slab",Georgia,serif;margin:0;line-height:1.25}
+a{color:var(--accent);font-weight:600}
+.back{display:inline-block;margin-bottom:12px;font-size:14px}
+.hero{background:var(--hero-bg);color:var(--hero-text);border-radius:18px;padding:28px}
+.hero small{color:var(--hero-mute);font-size:13px;letter-spacing:.04em}
+.hero h1{font-size:clamp(26px,4vw,38px);margin:6px 0 8px}
+.hero p{margin:0;color:var(--hero-mute);max-width:65ch}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}
+.toc a{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:5px 13px;font-size:13.5px;text-decoration:none;color:var(--ink);font-weight:500}
+.toc a:hover{border-color:var(--c);color:var(--c)}
+.toc a.ex{border-style:dashed}
+section{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:14px;padding:22px 24px;margin:22px 0}
+section.extra{border-top-style:dashed;border-top-color:var(--mute)}
+section.extra h2 .n{color:var(--mute)}
+section h2{font-size:23px;margin-bottom:4px}
+section h2 .n{color:var(--c);margin-right:8px}
+.tag{display:inline-block;font:600 12px "Segoe UI",system-ui,sans-serif;border:1px dashed var(--mute);color:var(--mute);border-radius:20px;padding:1px 10px;margin-left:8px;vertical-align:middle}
+section h3{font-size:17px;margin:22px 0 6px;color:var(--c)}
+.lead{color:var(--mute);margin:0 0 10px}
+.why{margin:10px 0 14px;padding:8px 14px;border-left:5px solid var(--accent);background:var(--bg);border-radius:0 10px 10px 0;font-size:15px}
+.why b{color:var(--accent)}
+p{margin:8px 0}
+mark,.k{background:var(--mark);color:inherit;border-radius:4px;padding:0 4px;font-weight:600}
+code{font-family:Consolas,"Cascadia Mono",monospace;font-size:.92em;background:var(--c-soft);border-radius:5px;padding:1px 6px}
+pre.term{background:var(--term);color:var(--term-ink);border-radius:10px;padding:14px 16px;overflow-x:auto;font:13.5px/1.55 Consolas,"Cascadia Mono",monospace;margin:10px 0;white-space:pre}
+pre.term .p{color:var(--term-p)}
+pre.term .o{color:var(--term-o)}
+pre.term .c{color:var(--term-c)}
+.file{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:10px 0}
+.file>b{display:block;background:var(--c-soft);padding:6px 14px;font-size:13.5px;font-family:Consolas,monospace}
+.file pre{margin:0;padding:12px 16px;background:var(--term);color:var(--term-ink);font:13.5px/1.6 Consolas,"Cascadia Mono",monospace;overflow-x:auto}
+.file .add{color:var(--term-p);font-weight:700}
+.note,.warn,.tip{border-radius:10px;padding:10px 14px;margin:12px 0;border-left:5px solid;font-size:15px}
+.note{background:var(--c-soft);border-color:var(--c)}
+.warn{background:var(--warn-soft);border-color:var(--warn)}
+.tip{background:var(--tip-soft);border-color:var(--tip)}
+.note b,.warn b,.tip b{display:block;margin-bottom:2px}
+.tblwrap{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:480px}
+th,td{border:1px solid var(--line);padding:8px 11px;text-align:left;vertical-align:top}
+th{background:var(--c-soft)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin:12px 0}
+.box{border:1px solid var(--line);border-top:4px solid var(--c);border-radius:12px;padding:12px 16px}
+.box h3{margin:0 0 6px}
+.box ul{margin:6px 0 0;padding-left:20px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:10px 0}
+.steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;padding:6px 0}
+.steps li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font:700 14px Rockwell,Georgia,serif;margin-top:1px}
+.steps li>span{flex:1}
+svg.dg{width:100%;height:auto;display:block;margin:14px 0}
+svg.dg text{font-family:"Segoe UI",system-ui,sans-serif;fill:var(--ink);font-size:15px}
+svg.dg .sm{font-size:13px;fill:var(--mute)}
+svg.dg .bd{font-weight:700}
+svg.dg .bx{fill:var(--card);stroke:var(--c);stroke-width:2}
+svg.dg .bs{fill:var(--c-soft);stroke:var(--c);stroke-width:1.5}
+svg.dg .wn{fill:var(--warn-soft);stroke:var(--warn);stroke-width:1.5}
+svg.dg .ok{fill:var(--tip-soft);stroke:var(--tip);stroke-width:1.5}
+svg.dg .ar{stroke:var(--mute);stroke-width:2;fill:none}
+svg.dg .ah{fill:var(--mute)}
+.cmdtable td:first-child{white-space:nowrap}
+.qbar{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between;background:var(--c-soft);border-radius:10px;padding:10px 14px;margin:12px 0;font-weight:600}
+.qcard{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:14px 0;background:var(--card)}
+.qcard h3{margin:0 0 10px;font-size:16px;color:var(--ink)}
+.qcard h3 span{color:var(--c);margin-right:6px}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;padding:9px 13px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--c)}
+.opt:disabled{cursor:default}
+.opt.right{background:var(--tip-soft);border-color:var(--tip);font-weight:600}
+.opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.exp{display:none;margin-top:8px;padding:8px 12px;border-radius:8px;background:var(--c-soft);font-size:14.5px}
+.exp.show{display:block}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 16px;font:inherit;cursor:pointer}
+.btn:hover{border-color:var(--c)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#result{display:none;margin:14px 0;padding:14px 16px;border-radius:12px;border:2px solid var(--c);background:var(--card);font-size:17px}
+footer{text-align:center;color:var(--mute);font-size:13px;margin-top:30px}
+@media(max-width:560px){section{padding:16px 14px}}
+details{border:1px solid var(--line);border-radius:10px;margin:8px 0;background:var(--card)}
+summary{cursor:pointer;padding:9px 14px;font-weight:600}
+details[open] summary{border-bottom:1px solid var(--line);color:var(--c)}
+details .ans{padding:6px 14px 10px}
+.goal{border:1px dashed var(--c);border-radius:10px;padding:8px 14px;margin:10px 0;background:var(--c-soft)}
+</style></head>
+<body><div class="wrap">
+<a class="back" href="../rhcsa-dashboard.html">&larr; Back to dashboard</a>
+<header class="hero"><small>RH124 &middot; CHAPTER 21 &middot; RHEL 10</small><h1>Analyzing Servers and Getting Support</h1><p>Monitor servers with <mark>Cockpit (port 9090)</mark>, generate <mark>sos reports</mark>, open effective Red Hat Support cases, and use <mark>Red Hat Insights</mark>.</p></header>
+<nav class="toc" aria-label="Chapter sections"><a href="#cockpit">Web console (Cockpit)</a><a href="#sos">sos report</a><a href="#portal">Customer Portal</a><a href="#insights">Red Hat Insights</a><a href="#interview">Interview Q&A</a><a href="#cheat">Commands list</a><a href="#quiz">Quiz</a></nav>
+
+<section id="cockpit"><h2><span class="n">1</span>RHEL Web Console (Cockpit)</h2>
+<div class="why"><b>Why?</b> Cockpit gives you a clean, lightweight browser dashboard to monitor performance, read logs, manage services, and open a terminal — without installing a heavy desktop GUI!</div>
+<div class="note"><b>Syllabus Note</b>Chapter 21 is a bonus monitoring &amp; support chapter from your RHCSA study dashboard (not printed in the RHEL 10 RH124 PDF, but essential for real-world RHEL administration and interviews).</div>
+<svg class="dg" viewBox="0 0 900 175" role="img" aria-label="Browser connecting over HTTPS port 9090 through firewalld to cockpit.socket">
+<defs><marker id="a21" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+<rect class="bs" x="15" y="40" width="210" height="85" rx="12"/><text class="bd" x="120" y="74" text-anchor="middle">Your Web Browser</text><text class="sm" x="120" y="98" text-anchor="middle">https://server:9090</text>
+<line class="ar" x1="227" y1="82" x2="298" y2="82" marker-end="url(#a21)"/><text class="sm" x="262" y="70" text-anchor="middle">HTTPS</text>
+<rect class="wn" x="300" y="40" width="240" height="85" rx="12"/><text class="bd" x="420" y="74" text-anchor="middle">firewalld (Port 9090)</text><text class="sm" x="420" y="98" text-anchor="middle">--add-service=cockpit</text>
+<line class="ar" x1="542" y1="82" x2="613" y2="82" marker-end="url(#a21)"/>
+<rect class="ok" x="615" y="40" width="270" height="85" rx="12"/><text class="bd" x="750" y="74" text-anchor="middle">cockpit.socket (systemd)</text><text class="sm" x="750" y="98" text-anchor="middle">Starts on demand, uses 0 RAM idle</text>
+</svg>
+<h3>Install, enable, and open the firewall</h3>
+<pre class="term"><span class="p"># </span>dnf install -y cockpit
+<span class="p"># </span>systemctl enable --now cockpit.socket
+<span class="p"># </span>firewall-cmd --add-service=cockpit --permanent
+<span class="p"># </span>firewall-cmd --reload</pre>
+<p>Then open <code>https://&lt;server-ip&gt;:9090</code> in your browser and sign in with your Linux username and password.</p>
+<div class="tblwrap"><table><tr><th>Cockpit Feature</th><th>What you can do there</th></tr><tr><td><b>Limited vs Administrative Access</b></td><td>Regular users start in <b>Limited</b> (read-only) mode. Click <b>Turn on administrative access</b> (requires <code>sudo</code>/<code>wheel</code> privilege) to make changes.</td></tr><tr><td><b>Overview &amp; Metrics</b></td><td>Live CPU, Memory, Disk I/O, and Network graphs, hardware info, and <b>Power options</b> (Reboot / Shut down).</td></tr><tr><td><b>Logs</b></td><td>Browse <code>journald</code> logs and filter by <b>date, priority</b> (Error, Warning, Info), and service.</td></tr><tr><td><b>Services, Networking, Accounts</b></td><td>Start/stop/enable systemd units, configure IPs/VLANs/bonds, and create or lock user accounts.</td></tr><tr><td><b>Terminal</b></td><td>Built-in Bash shell directly inside your web browser!</td></tr></table></div>
+</section>
+
+<section id="sos"><h2><span class="n">2</span>Diagnostic Reports (sos report &amp; sos clean)</h2>
+<div class="why"><b>Why?</b> When a server has a hard bug, Red Hat Support needs logs, configs, and hardware info all in one bundle — <code>sos report</code> collects everything safely in one command.</div>
+<pre class="term"><span class="p"># </span>dnf install -y sos
+<span class="p"># </span>sos report                          <span class="c"># Collects logs &amp; configs into /var/tmp/sosreport-*.tar.xz</span>
+<span class="p"># </span>sos report --clean                  <span class="c"># Same, but automatically hides private IPs, hostnames &amp; usernames!</span>
+<span class="p"># </span>sos clean /var/tmp/sosreport-*.tar.xz   <span class="c"># Scrub an existing report before uploading</span></pre>
+<div class="tip"><b>Cockpit GUI alternative</b>In the Web Console, click <b>Diagnostic reports &rarr; Create report</b>, wait for it to finish, and click <b>Download</b> to save the archive directly to your laptop.</div>
+</section>
+
+<section id="portal"><h2><span class="n">3</span>Red Hat Customer Portal &amp; Support Cases</h2>
+<div class="why"><b>Why?</b> Knowing how to search the Knowledgebase and open a clear support case saves hours during production outages.</div>
+<p>At <code>https://access.redhat.com</code> (Customer Portal) and <code>https://console.redhat.com</code> (Hybrid Cloud Console), active subscribers get the <b>Knowledgebase</b> (KCS solutions), official documentation, ISO downloads, and technical support cases.</p>
+<h3>Support Case Severity Levels</h3>
+<div class="tblwrap"><table><tr><th>Level</th><th>Priority</th><th>When to choose it</th></tr><tr><td><b>Severity 1</b></td><td>Urgent</td><td>Production system is completely down; critical business impact; no workaround</td></tr><tr><td><b>Severity 2</b></td><td>High</td><td>Production is severely degraded; major impact; no workaround</td></tr><tr><td><b>Severity 3</b></td><td>Normal</td><td>Medium impact, or non-production / development issue</td></tr><tr><td><b>Severity 4</b></td><td>Low</td><td>General how-to question, documentation feedback, or feature request</td></tr></table></div>
+<div class="note"><b>How to prepare a great support case</b>Include: (1) exact RHEL version (<code>cat /etc/redhat-release</code> &amp; <code>uname -r</code>), (2) exact error message, (3) steps to reproduce and recent changes, and (4) an attached <code>sos report</code> (cleaned if required by company policy).</div>
+</section>
+
+<section id="insights"><h2><span class="n">4</span>Red Hat Insights (Proactive Monitoring)</h2>
+<div class="why"><b>Why?</b> Instead of waiting for a server to crash, Red Hat Insights scans your registered servers and warns you about security holes and bad configs early.</div>
+<p>Connect a registered server with <code>rhc connect</code> (automatic) or <code>sudo insights-client --register</code>. Then view it in <code>https://console.redhat.com/insights/</code>.</p>
+<div class="tblwrap"><table><tr><th>Insights Service</th><th>What it checks</th></tr><tr><td><b>Advisor</b></td><td>Performance, availability, and stability recommendations</td></tr><tr><td><b>Vulnerability</b></td><td>Lists CVEs (security flaws) affecting your installed packages</td></tr><tr><td><b>Compliance</b></td><td>Audits systems against security benchmarks (CIS, HIPAA, PCI-DSS)</td></tr><tr><td><b>Patch</b></td><td>Shows missing security, bugfix, and enhancement errata</td></tr><tr><td><b>Drift &amp; Policies</b></td><td>Compares server configs against a baseline and alerts on rule violations</td></tr><tr><td><b>Inventory &amp; Remediations</b></td><td>Tracks all hosts and generates <b>Ansible playbooks</b> to fix issues automatically!</td></tr></table></div>
+</section>
+
+<section id="interview"><h2><span class="n">5</span>Interview Q&amp;A</h2>
+<details><summary>Which port and systemd unit does RHEL Web Console (Cockpit) use?</summary><div class="ans">Port <b>9090 (HTTPS)</b> and the socket-activated unit <code>cockpit.socket</code>. Open the firewall with <code>firewall-cmd --add-service=cockpit --permanent</code>.</div></details>
+<details><summary>What does sos report do, and why use sos clean?</summary><div class="ans"><code>sos report</code> collects system logs, configs, and diagnostics into a compressed <code>.tar.xz</code> archive in <code>/var/tmp/</code> for Red Hat Support. <code>sos clean</code> obfuscates sensitive IPs, hostnames, and usernames first.</div></details>
+<details><summary>What is the difference between Limited and Administrative access in Cockpit?</summary><div class="ans">Limited access is read-only for normal users. Administrative access elevates privileges (via <code>sudo</code>/<code>wheel</code>) so you can restart services, change network settings, or reboot the server.</div></details>
+<details><summary>How can Red Hat Insights fix detected problems automatically?</summary><div class="ans">Through <b>Remediation Playbooks</b> (Ansible playbooks) generated in the Hybrid Cloud Console and executed via <code>rhc</code> / <code>yggdrasil</code> or downloaded for Ansible.</div></details>
+</section>
+
+<section id="cheat"><h2><span class="n">6</span>All commands in one list</h2>
+<div class="tblwrap"><table class="cmdtable"><tr><th>Command</th><th>Use</th></tr><tr><td><code>sudo dnf install -y cockpit</code></td><td>Install RHEL Web Console</td></tr><tr><td><code>sudo systemctl enable --now cockpit.socket</code></td><td>Enable and start Cockpit socket (port 9090)</td></tr><tr><td><code>sudo firewall-cmd --add-service=cockpit --permanent &amp;&amp; sudo firewall-cmd --reload</code></td><td>Allow Cockpit through firewalld</td></tr><tr><td><code>sudo dnf install -y sos</code></td><td>Install diagnostic report tool</td></tr><tr><td><code>sudo sos report</code></td><td>Generate diagnostic bundle in <code>/var/tmp/</code></td></tr><tr><td><code>sudo sos report --clean</code> / <code>sudo sos clean FILE</code></td><td>Scrub sensitive IPs, hostnames, and usernames</td></tr><tr><td><code>sudo insights-client --register</code></td><td>Connect a registered server to Red Hat Insights</td></tr></table></div>
+</section>
+
+<section id="quiz"><h2><span class="n">7</span>Quiz: test yourself</h2>
+<p class="lead">8 multiple-choice questions on Cockpit, sos report, Support Cases, and Red Hat Insights.</p>
+<div class="qbar"><span id="prog">Answered: 0 / 8</span><span id="sc">Correct: 0</span><button class="btn" id="rs" type="button">Restart quiz</button></div>
+<div id="qs"></div><div id="result" role="status"></div>
+</section>
+
+<footer>RH124 &middot; Chapter 21 &middot; Analyzing Servers and Getting Support</footer></div>
+<script>
+const Q=[{"q": "Which port does the RHEL Web Console (Cockpit) listen on by default?", "o": ["22", "80", "443", "9090"], "a": 3, "e": "Cockpit listens on HTTPS port 9090 (https://server:9090)."}, {"q": "Which systemd unit should you enable to run Cockpit on demand?", "o": ["cockpit.service", "cockpit.socket", "httpd.service", "webconsole.timer"], "a": 1, "e": "Enable cockpit.socket so Cockpit starts automatically only when someone connects."}, {"q": "Which command allows Cockpit traffic persistently through firewalld?", "o": ["firewall-cmd --add-service=cockpit --permanent", "firewall-cmd --open=9090", "systemctl open cockpit", "cockpit --firewall"], "a": 0, "e": "Add the cockpit service permanently, then run firewall-cmd --reload."}, {"q": "Where does <code>sos report</code> save its compressed diagnostic archive by default?", "o": ["/etc/sos/", "/var/tmp/", "/boot/", "/root/Desktop/"], "a": 1, "e": "sos report writes a .tar.xz archive into /var/tmp/."}, {"q": "What is the purpose of <code>sos clean</code>?", "o": ["Deletes old log files", "Obfuscates sensitive data like IP addresses, hostnames, and usernames in a sos report", "Uninstalls sos", "Cleans the dnf cache"], "a": 1, "e": "sos clean scrubs private details before you share the archive externally."}, {"q": "A critical production database server is completely down with no workaround. What Support Case severity is this?", "o": ["Severity 1 (Urgent)", "Severity 2 (High)", "Severity 3 (Normal)", "Severity 4 (Low)"], "a": 0, "e": "Severity 1 is for total production outages with critical business impact."}, {"q": "Which Red Hat Insights service checks your server against CIS or PCI-DSS security standards?", "o": ["Patch", "Compliance", "Drift", "Inventory"], "a": 1, "e": "Insights Compliance evaluates systems against security policies like CIS, HIPAA, and PCI-DSS."}, {"q": "Which command connects an already-registered RHEL system to Red Hat Insights?", "o": ["insights-client --register", "dnf install insights", "cockpit --insights", "sos insights"], "a": 0, "e": "Run sudo insights-client --register (or use rhc connect)."}];
+
+const N=Q.length,qs=document.getElementById("qs"),prog=document.getElementById("prog"),sc=document.getElementById("sc"),res=document.getElementById("result");
+let done=0,good=0;
+function build(){
+ qs.innerHTML="";done=0;good=0;res.style.display="none";upd();
+ Q.forEach((it,i)=>{
+  const c=document.createElement("div");c.className="qcard";
+  const h=document.createElement("h3");h.innerHTML="<span>Q"+(i+1)+".</span>"+it.q;c.appendChild(h);
+  const ex=document.createElement("div");ex.className="exp";
+  const bs=[];
+  it.o.forEach((t,j)=>{
+   const b=document.createElement("button");b.type="button";b.className="opt";b.textContent=t;
+   b.onclick=()=>{
+    bs.forEach(x=>x.disabled=true);
+    bs[it.a].classList.add("right");
+    if(j===it.a){good++;ex.innerHTML="<b>Right.</b> "+it.e}else{b.classList.add("wrong");ex.innerHTML="<b>Not quite.</b> "+it.e}
+    ex.classList.add("show");done++;upd();
+    if(done===N)finish();
+   };
+   bs.push(b);c.appendChild(b);
+  });
+  c.appendChild(ex);qs.appendChild(c);
+ });
+}
+function upd(){prog.textContent="Answered: "+done+" / "+N;sc.textContent="Correct: "+good}
+function finish(){
+ const p=Math.round(good*100/N);
+ let m=p>=85?"Great work. You know this chapter.":p>=60?"Good. Read the questions you missed again.":"Read the chapter once more, then retry.";
+ res.innerHTML="<b>Final score: "+good+" / "+N+" ("+p+"%)</b><br>"+m;
+ res.style.display="block";res.scrollIntoView({behavior:"smooth",block:"center"});
+}
+document.getElementById("rs").onclick=()=>{build();document.getElementById("quiz").scrollIntoView({behavior:"smooth"})};
+build();
+
+</script></body></html>

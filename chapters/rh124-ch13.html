@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RH124 Ch13: Installing and Updating Applications by Using Flatpak</title>
+<style>
+:root{--bg:#eef2f5;--card:#fff;--ink:#12263a;--mute:#5d6f80;--line:#d5dde4;--track:#c3cfda;--ok:#12805c;--accent:#0f7b8a;--c:#d98a00;--c-soft:#fdf3df;--warn:#b4570a;--warn-soft:#fdf0e1;--tip:#12805c;--tip-soft:#e2f4ec;--bad:#b3261e;--bad-soft:#fbe9e7;--mark:#fff0a8;--term:#0f1b27;--term-ink:#d7e3ee;--term-p:#6fd3a0;--term-o:#8da0b1;--term-c:#e6b455;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1822;--card:#16232f;--ink:#e8eef3;--mute:#8da0b1;--line:#27394a;--track:#33485b;--ok:#3cc790;--accent:#4fc3d2;--c:#f0b429;--c-soft:#362810;--warn:#f0a35a;--warn-soft:#33261a;--tip:#3cc790;--tip-soft:#15302a;--bad:#f2867f;--bad-soft:#3a1d1b;--mark:#5a4a10;--term:#08111a;--term-ink:#d7e3ee;--term-p:#6fd3a0;--term-o:#8da0b1;--term-c:#e6b455;color-scheme:dark}}
+:root{--hero-bg:#12263a;--hero-text:#f3f6f8;--hero-mute:#b9c7d3}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",system-ui,sans-serif;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:32px 32px;background-attachment:fixed}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 72px}
+h1,h2,h3{font-family:Rockwell,"Roboto Slab",Georgia,serif;margin:0;line-height:1.25}
+a{color:var(--accent);font-weight:600}
+.back{display:inline-block;margin-bottom:12px;font-size:14px}
+.hero{background:var(--hero-bg);color:var(--hero-text);border-radius:18px;padding:28px}
+.hero small{color:var(--hero-mute);font-size:13px;letter-spacing:.04em}
+.hero h1{font-size:clamp(26px,4vw,38px);margin:6px 0 8px}
+.hero p{margin:0;color:var(--hero-mute);max-width:65ch}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}
+.toc a{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:5px 13px;font-size:13.5px;text-decoration:none;color:var(--ink);font-weight:500}
+.toc a:hover{border-color:var(--c);color:var(--c)}
+.toc a.ex{border-style:dashed}
+section{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:14px;padding:22px 24px;margin:22px 0}
+section.extra{border-top-style:dashed;border-top-color:var(--mute)}
+section.extra h2 .n{color:var(--mute)}
+section h2{font-size:23px;margin-bottom:4px}
+section h2 .n{color:var(--c);margin-right:8px}
+.tag{display:inline-block;font:600 12px "Segoe UI",system-ui,sans-serif;border:1px dashed var(--mute);color:var(--mute);border-radius:20px;padding:1px 10px;margin-left:8px;vertical-align:middle}
+section h3{font-size:17px;margin:22px 0 6px;color:var(--c)}
+.lead{color:var(--mute);margin:0 0 10px}
+.why{margin:10px 0 14px;padding:8px 14px;border-left:5px solid var(--accent);background:var(--bg);border-radius:0 10px 10px 0;font-size:15px}
+.why b{color:var(--accent)}
+p{margin:8px 0}
+mark,.k{background:var(--mark);color:inherit;border-radius:4px;padding:0 4px;font-weight:600}
+code{font-family:Consolas,"Cascadia Mono",monospace;font-size:.92em;background:var(--c-soft);border-radius:5px;padding:1px 6px}
+pre.term{background:var(--term);color:var(--term-ink);border-radius:10px;padding:14px 16px;overflow-x:auto;font:13.5px/1.55 Consolas,"Cascadia Mono",monospace;margin:10px 0;white-space:pre}
+pre.term .p{color:var(--term-p)}
+pre.term .o{color:var(--term-o)}
+pre.term .c{color:var(--term-c)}
+.file{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:10px 0}
+.file>b{display:block;background:var(--c-soft);padding:6px 14px;font-size:13.5px;font-family:Consolas,monospace}
+.file pre{margin:0;padding:12px 16px;background:var(--term);color:var(--term-ink);font:13.5px/1.6 Consolas,"Cascadia Mono",monospace;overflow-x:auto}
+.file .add{color:var(--term-p);font-weight:700}
+.note,.warn,.tip{border-radius:10px;padding:10px 14px;margin:12px 0;border-left:5px solid;font-size:15px}
+.note{background:var(--c-soft);border-color:var(--c)}
+.warn{background:var(--warn-soft);border-color:var(--warn)}
+.tip{background:var(--tip-soft);border-color:var(--tip)}
+.note b,.warn b,.tip b{display:block;margin-bottom:2px}
+.tblwrap{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:480px}
+th,td{border:1px solid var(--line);padding:8px 11px;text-align:left;vertical-align:top}
+th{background:var(--c-soft)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin:12px 0}
+.box{border:1px solid var(--line);border-top:4px solid var(--c);border-radius:12px;padding:12px 16px}
+.box h3{margin:0 0 6px}
+.box ul{margin:6px 0 0;padding-left:20px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:10px 0}
+.steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;padding:6px 0}
+.steps li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font:700 14px Rockwell,Georgia,serif;margin-top:1px}
+.steps li>span{flex:1}
+svg.dg{width:100%;height:auto;display:block;margin:14px 0}
+svg.dg text{font-family:"Segoe UI",system-ui,sans-serif;fill:var(--ink);font-size:15px}
+svg.dg .sm{font-size:13px;fill:var(--mute)}
+svg.dg .bd{font-weight:700}
+svg.dg .bx{fill:var(--card);stroke:var(--c);stroke-width:2}
+svg.dg .bs{fill:var(--c-soft);stroke:var(--c);stroke-width:1.5}
+svg.dg .wn{fill:var(--warn-soft);stroke:var(--warn);stroke-width:1.5}
+svg.dg .ok{fill:var(--tip-soft);stroke:var(--tip);stroke-width:1.5}
+svg.dg .ar{stroke:var(--mute);stroke-width:2;fill:none}
+svg.dg .ah{fill:var(--mute)}
+.cmdtable td:first-child{white-space:nowrap}
+.qbar{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between;background:var(--c-soft);border-radius:10px;padding:10px 14px;margin:12px 0;font-weight:600}
+.qcard{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:14px 0;background:var(--card)}
+.qcard h3{margin:0 0 10px;font-size:16px;color:var(--ink)}
+.qcard h3 span{color:var(--c);margin-right:6px}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;padding:9px 13px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--c)}
+.opt:disabled{cursor:default}
+.opt.right{background:var(--tip-soft);border-color:var(--tip);font-weight:600}
+.opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.exp{display:none;margin-top:8px;padding:8px 12px;border-radius:8px;background:var(--c-soft);font-size:14.5px}
+.exp.show{display:block}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 16px;font:inherit;cursor:pointer}
+.btn:hover{border-color:var(--c)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#result{display:none;margin:14px 0;padding:14px 16px;border-radius:12px;border:2px solid var(--c);background:var(--card);font-size:17px}
+footer{text-align:center;color:var(--mute);font-size:13px;margin-top:30px}
+@media(max-width:560px){section{padding:16px 14px}}
+details{border:1px solid var(--line);border-radius:10px;margin:8px 0;background:var(--card)}
+summary{cursor:pointer;padding:9px 14px;font-weight:600}
+details[open] summary{border-bottom:1px solid var(--line);color:var(--c)}
+details .ans{padding:6px 14px 10px}
+.goal{border:1px dashed var(--c);border-radius:10px;padding:8px 14px;margin:10px 0;background:var(--c-soft)}
+</style></head>
+<body><div class="wrap">
+<a class="back" href="../rhcsa-dashboard.html">&larr; Back to dashboard</a>
+<header class="hero"><small>RH124 &middot; CHAPTER 13 &middot; RHEL 10</small><h1>Installing and Updating Applications with Flatpak</h1><p>Configure <mark>Flatpak remotes</mark>, understand <mark>sandboxes and runtimes</mark>, and install, update, mask, and remove desktop applications.</p></header>
+<nav class="toc" aria-label="Chapter sections"><a href="#what">What is Flatpak</a><a href="#remotes">Remotes</a><a href="#manage">Manage apps</a><a href="#interview">Interview Q&A</a><a href="#cheat">Commands list</a><a href="#quiz">Quiz</a></nav>
+
+<section id="what"><h2><span class="n">1</span>What is Flatpak?</h2>
+<div class="why"><b>Why?</b> Desktop apps often need newer libraries than the base OS provides. Flatpak packs each app in a safe box so it works anywhere without breaking RHEL.</div>
+<p><b>Flatpak</b> is a packaging system for Linux desktop applications. Every Flatpak app runs inside an isolated environment called a <b>sandbox</b>, using shared base libraries called a <b>runtime</b>.</p>
+<svg class="dg" viewBox="0 0 900 225" role="img" aria-label="Flatpak sandbox, shared runtime, and remote repositories">
+<defs><marker id="a13" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+<rect class="bs" x="20" y="25" width="230" height="170" rx="12"/><text class="bd" x="135" y="56" text-anchor="middle">Remote Repositories</text>
+<rect class="bx" x="40" y="72" width="190" height="32" rx="6"/><text class="sm" x="135" y="93" text-anchor="middle">rhel (Red Hat OCI)</text>
+<rect class="bx" x="40" y="112" width="190" height="32" rx="6"/><text class="sm" x="135" y="133" text-anchor="middle">flathub (3rd party)</text>
+<rect class="bx" x="40" y="152" width="190" height="32" rx="6"/><text class="sm" x="135" y="173" text-anchor="middle">fedora (3rd party)</text>
+<line class="ar" x1="252" y1="110" x2="328" y2="110" marker-end="url(#a13)"/><text class="sm" x="290" y="96" text-anchor="middle">install</text>
+<rect class="wn" x="330" y="25" width="545" height="170" rx="12"/><text class="bd" x="602" y="52" text-anchor="middle">Your RHEL 10 System (Isolated Sandboxes)</text>
+<rect class="ok" x="355" y="68" width="235" height="54" rx="8"/><text class="bd" x="472" y="92" text-anchor="middle">Sandbox 1: Thunderbird</text><text class="sm" x="472" y="112" text-anchor="middle">org.mozilla.Thunderbird</text>
+<rect class="ok" x="615" y="68" width="235" height="54" rx="8"/><text class="bd" x="732" y="92" text-anchor="middle">Sandbox 2: Obsidian</text><text class="sm" x="732" y="112" text-anchor="middle">md.obsidian.Obsidian</text>
+<rect class="bs" x="355" y="136" width="495" height="44" rx="8"/><text class="bd" x="602" y="163" text-anchor="middle">Shared Flatpak Runtime (e.g. com.redhat.Platform / org.freedesktop.Platform)</text>
+</svg>
+<div class="tblwrap"><table><tr><th>Term</th><th>Simple meaning</th></tr><tr><td><b>Sandbox</b></td><td>Isolated box around the app. By default, it cannot touch your host OS files or hardware unless allowed.</td></tr><tr><td><b>Runtime</b></td><td>Shared file-system image of base libraries (saves disk space because multiple apps share one runtime).</td></tr><tr><td><b>Remote</b></td><td>A repository that stores Flatpak apps and runtimes (Red Hat <code>rhel</code> remote, <code>flathub</code>, <code>fedora</code>).</td></tr><tr><td><b>Reverse-DNS ID</b></td><td>Every app has a unique ID like <code>org.mozilla.Thunderbird</code> (domain.organization.App).</td></tr></table></div>
+<div class="warn"><b>Support note</b>Red Hat officially supports Flatpak apps from the <b>Red Hat remote (<code>rhel</code>)</b> only. Third-party remotes like Flathub or Fedora are useful, but not covered by Red Hat Support.</div>
+</section>
+
+<section id="remotes"><h2><span class="n">2</span>Configuring Flatpak Remotes</h2>
+<div class="why"><b>Why?</b> Before installing apps, you must have at least one enabled remote repository (system-wide or just for your user).</div>
+<p>System-wide remotes live in <code>/etc/flatpak/remotes.d/</code> (installed to <code>/var/lib/flatpak</code>). User remotes install apps to <code>~/.local/share/flatpak</code>.</p>
+<pre class="term"><span class="p">$ </span>flatpak remotes                  <span class="c"># List configured remotes</span>
+<span class="p">$ </span>flatpak remotes -d               <span class="c"># Detailed list (URLs, system vs user)</span>
+<span class="p">$ </span>flatpak remotes --system         <span class="c"># List system-wide remotes only</span>
+
+<span class="c"># Add Flathub for your user only (without overwriting if it already exists):</span>
+<span class="p">$ </span>flatpak remote-add --if-not-exists --user flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+
+<span class="c"># Add Fedora OCI registry:</span>
+<span class="p">$ </span>flatpak remote-add --if-not-exists fedora oci+https://registry.fedoraproject.org
+
+<span class="c"># Enable, disable, or delete a remote:</span>
+<span class="p">$ </span>flatpak remote-modify --disable fedora
+<span class="p">$ </span>flatpak remote-modify --enable fedora
+<span class="p">$ </span>flatpak remote-delete fedora     <span class="c"># Prompts to also remove apps/runtimes from that remote</span></pre>
+<div class="note"><b>Authenticating to Red Hat's OCI remote</b>Red Hat hosts Flatpak apps in an OCI registry. Log in with <code>podman login registry.redhat.io</code>. Flatpak reads credentials from <code>$HOME/.config/flatpak/oci-auth.json</code> (user) or <code>/etc/flatpak/oci-auth.json</code> (system-wide — set <code>chmod 644 /etc/flatpak/oci-auth.json</code> if regular users should share it).</div>
+</section>
+
+<section id="manage"><h2><span class="n">3</span>Searching, Installing, Updating &amp; Removing Apps</h2>
+<div class="why"><b>Why?</b> Day-to-day Flatpak commands look a lot like DNF, plus a handy <code>mask</code> feature to freeze versions.</div>
+<pre class="term"><span class="p">$ </span>flatpak remote-ls --app rhel            <span class="c"># List only apps (hide runtimes) in 'rhel' remote</span>
+<span class="p">$ </span>flatpak search thunderbird              <span class="c"># Search enabled remotes (case-insensitive)</span>
+<span class="p">$ </span>flatpak install thunderbird             <span class="c"># Installs app + required runtime automatically</span>
+<span class="p">$ </span>flatpak install --user APP_ID           <span class="c"># Install for current user only (--system for all)</span>
+<span class="p">$ </span>flatpak list                            <span class="c"># List all installed apps and runtimes</span>
+<span class="p">$ </span>flatpak list --app                      <span class="c"># List only installed applications</span>
+<span class="p">$ </span>flatpak info org.mozilla.Thunderbird    <span class="c"># Show details, branch, and runtime used</span>
+<span class="p">$ </span>flatpak remote-info rhel com.redhat.Platform  <span class="c"># See available branches on remote</span>
+<span class="p">$ </span>flatpak update                          <span class="c"># Update all installed apps &amp; runtimes</span>
+<span class="p">$ </span>flatpak mask com.redhat.Platform        <span class="c"># Prevent unwanted updates to an object</span>
+<span class="p">$ </span>flatpak uninstall --delete-data thunderbird   <span class="c"># Remove app AND its user data</span></pre>
+<div class="tip"><b>Can't uninstall a runtime?</b>Flatpak blocks you from removing a runtime if any installed app still depends on it. Uninstall the app first (or pass both names together, e.g., <code>flatpak uninstall Sdk codium</code>). You can also manage Flatpak apps graphically in <b>GNOME Software</b>.</div>
+</section>
+
+<section id="interview"><h2><span class="n">4</span>Review &amp; Interview Q&amp;A</h2>
+<details><summary>What is the role of a sandbox in Flatpak?</summary><div class="ans">It runs the application in an isolated environment so it cannot interfere with the host OS libraries or access unauthorized files/hardware.</div></details>
+<details><summary>What is the difference between --user and --system in Flatpak?</summary><div class="ans"><code>--system</code> (default) installs for all users in <code>/var/lib/flatpak</code>. <code>--user</code> installs only for the current user in <code>~/.local/share/flatpak</code> without needing root.</div></details>
+<details><summary>What does flatpak mask do?</summary><div class="ans">It locks a specific app or runtime so <code>flatpak update</code> will skip it and prevent unwanted upgrades.</div></details>
+<details><summary>How do you remove an app AND all of its saved user data?</summary><div class="ans">Use <code>flatpak uninstall --delete-data APP_ID</code>.</div></details>
+</section>
+
+<section id="cheat"><h2><span class="n">5</span>All commands in one list</h2>
+<div class="tblwrap"><table class="cmdtable"><tr><th>Command</th><th>Use</th></tr><tr><td><code>flatpak remotes -d</code></td><td>List configured remotes with URLs and scope</td></tr><tr><td><code>flatpak remote-add --if-not-exists NAME URL</code></td><td>Add a remote without overwriting an existing one</td></tr><tr><td><code>flatpak remote-modify --enable/--disable NAME</code></td><td>Enable or disable a remote</td></tr><tr><td><code>flatpak remote-delete NAME</code></td><td>Remove a remote repository</td></tr><tr><td><code>flatpak remote-ls --app REMOTE</code></td><td>List available applications in a remote</td></tr><tr><td><code>flatpak search KEYWORD</code></td><td>Search all enabled remotes</td></tr><tr><td><code>flatpak install APP_ID</code></td><td>Install app and its required runtime</td></tr><tr><td><code>flatpak list</code> / <code>flatpak info APP_ID</code></td><td>List installed objects / show runtime &amp; branch details</td></tr><tr><td><code>flatpak update</code></td><td>Update installed apps and runtimes</td></tr><tr><td><code>flatpak mask REF</code></td><td>Block updates for a specific app or runtime</td></tr><tr><td><code>flatpak uninstall --delete-data APP_ID</code></td><td>Uninstall app and delete its data</td></tr></table></div>
+</section>
+
+<section id="quiz"><h2><span class="n">6</span>Quiz: test yourself</h2>
+<p class="lead">8 multiple-choice questions on Flatpak.</p>
+<div class="qbar"><span id="prog">Answered: 0 / 8</span><span id="sc">Correct: 0</span><button class="btn" id="rs" type="button">Restart quiz</button></div>
+<div id="qs"></div><div id="result" role="status"></div>
+</section>
+
+<footer>RH124 &middot; Chapter 13 &middot; Installing and Updating Applications by Using Flatpak</footer></div>
+<script>
+const Q=[{"q": "Which command lists all configured Flatpak remote repositories?", "o": ["flatpak list-remotes", "flatpak remotes", "flatpak show-remotes", "flatpak repos"], "a": 1, "e": "flatpak remotes (add -d for full details)."}, {"q": "What is the purpose of a Flatpak sandbox?", "o": ["To compress files", "To run each application in an isolated environment separate from host libraries", "To speed up boot time", "To replace systemd"], "a": 1, "e": "Sandboxing isolates apps for security and avoids library conflicts."}, {"q": "Which option prevents <code>flatpak remote-add</code> from overwriting an existing remote?", "o": ["--no-overwrite", "--safe", "--if-not-exists", "--keep"], "a": 2, "e": "Use --if-not-exists when adding a remote."}, {"q": "Which command enables a disabled remote named <code>fedora</code>?", "o": ["flatpak remote-modify --enable fedora", "flatpak remote-enable fedora", "flatpak enable fedora", "flatpak remote-add --enable fedora"], "a": 0, "e": "flatpak remote-modify --enable (or --disable) NAME."}, {"q": "What is a Flatpak runtime?", "o": ["The time an app stays open", "A shared set of base libraries used by multiple Flatpak apps", "A type of kernel module", "A log file"], "a": 1, "e": "Sharing a runtime saves disk space across apps."}, {"q": "What does <code>flatpak mask REF</code> do?", "o": ["Hides the app icon", "Prevents unwanted updates to that app or runtime", "Deletes user data", "Encrypts the sandbox"], "a": 1, "e": "flatpak mask blocks automatic updates for the masked ref."}, {"q": "Which option deletes an app's saved user data during uninstall?", "o": ["--purge", "--clean", "--delete-data", "--wipe"], "a": 2, "e": "flatpak uninstall --delete-data APP_ID."}, {"q": "What happens if you try to uninstall a runtime that an installed app still needs?", "o": ["Flatpak refuses and tells you which app uses it", "The OS crashes", "It silently deletes the app", "It converts the app to an RPM"], "a": 0, "e": "You must uninstall the dependent app first (or together with the runtime)."}];
+
+const N=Q.length,qs=document.getElementById("qs"),prog=document.getElementById("prog"),sc=document.getElementById("sc"),res=document.getElementById("result");
+let done=0,good=0;
+function build(){
+ qs.innerHTML="";done=0;good=0;res.style.display="none";upd();
+ Q.forEach((it,i)=>{
+  const c=document.createElement("div");c.className="qcard";
+  const h=document.createElement("h3");h.innerHTML="<span>Q"+(i+1)+".</span>"+it.q;c.appendChild(h);
+  const ex=document.createElement("div");ex.className="exp";
+  const bs=[];
+  it.o.forEach((t,j)=>{
+   const b=document.createElement("button");b.type="button";b.className="opt";b.textContent=t;
+   b.onclick=()=>{
+    bs.forEach(x=>x.disabled=true);
+    bs[it.a].classList.add("right");
+    if(j===it.a){good++;ex.innerHTML="<b>Right.</b> "+it.e}else{b.classList.add("wrong");ex.innerHTML="<b>Not quite.</b> "+it.e}
+    ex.classList.add("show");done++;upd();
+    if(done===N)finish();
+   };
+   bs.push(b);c.appendChild(b);
+  });
+  c.appendChild(ex);qs.appendChild(c);
+ });
+}
+function upd(){prog.textContent="Answered: "+done+" / "+N;sc.textContent="Correct: "+good}
+function finish(){
+ const p=Math.round(good*100/N);
+ let m=p>=85?"Great work. You know this chapter.":p>=60?"Good. Read the questions you missed again.":"Read the chapter once more, then retry.";
+ res.innerHTML="<b>Final score: "+good+" / "+N+" ("+p+"%)</b><br>"+m;
+ res.style.display="block";res.scrollIntoView({behavior:"smooth",block:"center"});
+}
+document.getElementById("rs").onclick=()=>{build();document.getElementById("quiz").scrollIntoView({behavior:"smooth"})};
+build();
+
+</script></body></html>

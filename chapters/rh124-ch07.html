@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RH124 Chapter 7: Managing Files, Links &amp; Shell Expansions</title>
+<style>
+:root{--bg:#eef2f5;--card:#fff;--ink:#12263a;--mute:#5d6f80;--line:#d5dde4;--track:#c3cfda;--ok:#12805c;--accent:#0f7b8a;--c:#2f6fd6;--c-soft:#e4edfb;--warn:#b4570a;--warn-soft:#fdf0e1;--tip:#12805c;--tip-soft:#e2f4ec;--bad:#b3261e;--bad-soft:#fbe9e7;--mark:#fff0a8;--term:#0f1b27;--term-ink:#d7e3ee;--term-p:#6fd3a0;--term-o:#8da0b1;--term-c:#e6b455;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1822;--card:#16232f;--ink:#e8eef3;--mute:#8da0b1;--line:#27394a;--track:#33485b;--ok:#3cc790;--accent:#4fc3d2;--c:#6b9bf0;--c-soft:#1b2d4a;--warn:#f0a35a;--warn-soft:#33261a;--tip:#3cc790;--tip-soft:#15302a;--bad:#f2867f;--bad-soft:#3a1d1b;--mark:#5a4a10;--term:#08111a;--term-ink:#d7e3ee;--term-p:#6fd3a0;--term-o:#8da0b1;--term-c:#e6b455;color-scheme:dark}}
+:root{--hero-bg:#12263a;--hero-text:#f3f6f8;--hero-mute:#b9c7d3}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Segoe UI",system-ui,sans-serif;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:32px 32px;background-attachment:fixed}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 72px}
+h1,h2,h3,h4{font-family:Rockwell,"Roboto Slab",Georgia,serif;margin:0;line-height:1.25}
+a{color:var(--accent);font-weight:600}
+.nav-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;font-size:14px}
+.nav-top a{text-decoration:none}
+.nav-top a:hover{text-decoration:underline}
+.hero{background:var(--hero-bg);color:var(--hero-text);border-radius:18px;padding:28px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.hero-text{flex:1;min-width:260px}
+.hero small{color:var(--hero-mute);font-size:13px;letter-spacing:.04em}
+.hero h1{font-size:clamp(26px,4vw,38px);margin:6px 0 8px}
+.hero p{margin:0;color:var(--hero-mute);max-width:62ch}
+.hero-art{flex:none;width:136px;height:136px}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}
+.toc a{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:5px 13px;font-size:13.5px;text-decoration:none;color:var(--ink);font-weight:500}
+.toc a:hover{border-color:var(--c);color:var(--c)}
+.toc a.hl{border-color:var(--accent);color:var(--accent);font-weight:600}
+section{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:14px;padding:22px 24px;margin:22px 0}
+section.note-top{border-top-color:var(--accent)}
+section.note-top h2 .n{color:var(--accent)}
+section h2{font-size:23px;margin-bottom:4px}
+section h2 .n{color:var(--c);margin-right:8px}
+section h3{font-size:17.5px;margin:24px 0 8px;color:var(--c)}
+section h4{font-size:15.5px;margin:18px 0 6px;color:var(--accent)}
+.lead{color:var(--mute);margin:0 0 10px}
+.why{margin:10px 0 14px;padding:9px 14px;border-left:5px solid var(--accent);background:var(--bg);border-radius:0 10px 10px 0;font-size:15px}
+.why b{color:var(--accent)}
+p{margin:8px 0}
+ul,ol{margin:8px 0;padding-left:22px}
+li{margin:5px 0}
+mark,.k{background:var(--mark);color:inherit;border-radius:4px;padding:0 4px;font-weight:600}
+code{font-family:Consolas,"Cascadia Mono",monospace;font-size:.92em;background:var(--c-soft);border-radius:5px;padding:1px 6px}
+pre.term{background:var(--term);color:var(--term-ink);border-radius:10px;padding:14px 16px;overflow-x:auto;font:13.5px/1.55 Consolas,"Cascadia Mono",monospace;margin:10px 0;white-space:pre}
+pre.term .p{color:var(--term-p)}
+pre.term .o{color:var(--term-o)}
+pre.term .c{color:var(--term-c)}
+.note,.warn,.tip{border-radius:10px;padding:11px 15px;margin:14px 0;border-left:5px solid;font-size:15px}
+.note{background:var(--c-soft);border-color:var(--c)}
+.warn{background:var(--warn-soft);border-color:var(--warn)}
+.tip{background:var(--tip-soft);border-color:var(--tip)}
+.note b,.warn b,.tip b{display:block;margin-bottom:3px}
+.tblwrap{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:480px}
+th,td{border:1px solid var(--line);padding:8px 11px;text-align:left;vertical-align:top}
+th{background:var(--c-soft)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:12px 0}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:12px 0}
+.vcard{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--bg);display:flex;flex-direction:column;gap:4px}
+.vcard .ico{font-size:24px;line-height:1}
+.vcard b{font-size:15px;color:var(--ink)}
+.vcard span{font-size:13.5px;color:var(--mute);line-height:1.45}
+.box{border:1px solid var(--line);border-top:4px solid var(--c);border-radius:12px;padding:12px 16px;background:var(--card)}
+.box h3{margin:0 0 6px}
+.box ul{margin:6px 0 0;padding-left:20px}
+svg.dg{width:100%;height:auto;display:block;margin:14px 0}
+svg.dg text{font-family:"Segoe UI",system-ui,sans-serif;fill:var(--ink);font-size:13.5px}
+svg.dg .sm{font-size:12px;fill:var(--mute)}
+svg.dg .bd{font-weight:700}
+svg.dg .bx{fill:var(--card);stroke:var(--c);stroke-width:2}
+svg.dg .bs{fill:var(--c-soft);stroke:var(--c);stroke-width:1.5}
+svg.dg .wn{fill:var(--warn-soft);stroke:var(--warn);stroke-width:1.5}
+svg.dg .ok{fill:var(--tip-soft);stroke:var(--tip);stroke-width:1.5}
+svg.dg .bdx{fill:var(--bad-soft);stroke:var(--bad);stroke-width:1.5}
+svg.dg .bgbox{fill:var(--bg);stroke:var(--line);stroke-width:1.5}
+svg.dg .ar{stroke:var(--mute);stroke-width:2;fill:none}
+svg.dg .ar-bad{stroke:var(--bad);stroke-width:2;fill:none;stroke-dasharray:6 4}
+svg.dg .ah{fill:var(--mute)}
+svg.dg .ah-bad{fill:var(--bad)}
+.cap{text-align:center;font-size:13px;color:var(--mute);margin:-6px 0 14px}
+.cmdtable td:first-child{white-space:nowrap;font-weight:600}
+details{border:1px solid var(--line);border-radius:10px;margin:8px 0;background:var(--card)}
+summary{cursor:pointer;padding:10px 14px;font-weight:600}
+details[open] summary{border-bottom:1px solid var(--line);color:var(--c)}
+details .ans{padding:8px 14px 12px}
+.qbar{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between;background:var(--c-soft);border-radius:10px;padding:10px 14px;margin:12px 0;font-weight:600}
+.qcard{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:14px 0;background:var(--card)}
+.qcard h3{margin:0 0 10px;font-size:16px;color:var(--ink)}
+.qcard h3 span{color:var(--c);margin-right:6px}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;padding:9px 13px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--c)}
+.opt:disabled{cursor:default}
+.opt.right{background:var(--tip-soft);border-color:var(--tip);font-weight:600}
+.opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.exp{display:none;margin-top:8px;padding:8px 12px;border-radius:8px;background:var(--c-soft);font-size:14.5px}
+.exp.show{display:block}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 16px;font:inherit;cursor:pointer}
+.btn:hover{border-color:var(--c)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#result{display:none;margin:14px 0;padding:14px 16px;border-radius:12px;border:2px solid var(--c);background:var(--card);font-size:17px}
+footer{text-align:center;color:var(--mute);font-size:13px;margin-top:30px}
+@media(max-width:560px){section{padding:16px 14px}.hero-art{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="nav-top">
+  <a href="../index.html">&larr; Back to dashboard</a>
+  <span><a href="rh124-ch06-v2.html">&larr; Chapter 6</a> &nbsp;|&nbsp; <a href="rh124-ch08.html">Next Chapter &rarr;</a></span>
+</div>
+
+<header class="hero">
+  <div class="hero-text">
+    <small>RH124 &middot; CHAPTER 7 &middot; RHEL 10</small>
+    <h1>Managing Files, Links &amp; Shell Expansions</h1>
+    <p>Master creating, copying, moving, and safely deleting files; understand inodes, hard links, and symbolic links; and speed up your workflow with wildcards, brace expansion, and quoting.</p>
+  </div>
+  <svg class="hero-art" viewBox="0 0 140 140" role="img" aria-label="Files and links illustration">
+    <rect x="14" y="18" width="52" height="40" rx="8" fill="#1b2d4a" stroke="#6b9bf0" stroke-width="2"/>
+    <text x="40" y="42" text-anchor="middle" fill="#e8eef3" font-family="Consolas,monospace" font-size="11">file.txt</text>
+    <rect x="74" y="18" width="52" height="40" rx="8" fill="#1b2d4a" stroke="#6fd3a0" stroke-width="2"/>
+    <text x="100" y="42" text-anchor="middle" fill="#6fd3a0" font-family="Consolas,monospace" font-size="11">ln -s</text>
+    <line x1="40" y1="58" x2="70" y2="86" stroke="#e6b455" stroke-width="2"/>
+    <line x1="100" y1="58" x2="70" y2="86" stroke="#4fc3d2" stroke-width="2" stroke-dasharray="4 3"/>
+    <rect x="28" y="86" width="84" height="36" rx="8" fill="#08111a" stroke="#e6b455" stroke-width="2"/>
+    <text x="70" y="109" text-anchor="middle" fill="#e6b455" font-family="Consolas,monospace" font-size="12" font-weight="700">INODE #</text>
+  </svg>
+</header>
+
+<nav class="toc" aria-label="Chapter sections">
+  <a class="hl" href="#topnote">Important Files &amp; Tools</a>
+  <a href="#s1">1. File &amp; Folder Tools</a>
+  <a href="#s2">2. Inodes Explained</a>
+  <a href="#s3">3. Hard Links</a>
+  <a href="#s4">4. Symbolic Links</a>
+  <a href="#s5">5. Link Management</a>
+  <a href="#s6">6. Shell Expansions &amp; Quoting</a>
+  <a href="#project">7. Practice Project</a>
+  <a href="#mistakes">8. Common Mistakes</a>
+  <a href="#commands">9. All Commands</a>
+  <a href="#interview">10. Interview Q&amp;A</a>
+  <a href="#quiz">11. Quiz</a>
+</nav>
+
+<!-- TOP NOTE: IMPORTANT FILES & TOOLS -->
+<section id="topnote" class="note-top">
+  <h2><span class="n">&#9733;</span>Note: Important Files &amp; Tools</h2>
+
+  <div class="two">
+    <div class="box">
+      <h3>Important File Locations</h3>
+      <ul>
+        <li><code>/bin</code> &rarr; <code>/usr/bin</code> — Real RHEL 10 example of a symbolic link to a folder.</li>
+        <li><code>/etc/systemd/system/</code> — Where <code>systemctl enable</code> stores service symlinks.</li>
+        <li><code>/boot</code> — Separate file system where hard links from <code>/home</code> will fail.</li>
+        <li><code>~/practice</code> — Safe local folder for practising <code>rm</code>, <code>ln</code>, and wildcards.</li>
+      </ul>
+    </div>
+    <div class="box" style="border-top-color:var(--accent)">
+      <h3 style="color:var(--accent)">Important Commands &amp; Tools</h3>
+      <ul>
+        <li><code>touch</code> / <code>mkdir -p</code> — Create empty files / nested folders.</li>
+        <li><code>cp -r</code> / <code>mv</code> / <code>rm -r</code> / <code>rmdir</code> — Copy, move/rename, and delete.</li>
+        <li><code>ls -i</code> / <code>stat</code> / <code>df -i</code> — Inspect inode numbers, metadata, and free inodes.</li>
+        <li><code>ln</code> / <code>ln -s</code> — Create hard links / symbolic links (symlinks).</li>
+        <li><code>readlink -f</code> / <code>unlink</code> / <code>find -samefile</code> — Inspect and manage links.</li>
+        <li><code>*</code>, <code>?</code>, <code>[ ]</code>, <code>{1..5}</code>, <code>$(cmd)</code>, <code>" "</code>, <code>' '</code> — Shell expansions &amp; quoting.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 1: MANAGING FILES WITH COMMAND-LINE TOOLS -->
+<section id="s1">
+  <h2><span class="n">1</span>Managing Files &amp; Folders with Command-Line Tools</h2>
+  <div class="why"><b>Why?</b> On a Linux server without a mouse or GUI, you create, copy, move, rename, and delete every file using five core commands: <code>touch</code>, <code>mkdir</code>, <code>cp</code>, <code>mv</code>, and <code>rm</code>.</div>
+
+  <h3>1. <code>touch</code> — Create an Empty File (or Refresh Its Time)</h3>
+  <p>If the file does not exist yet, <code>touch</code> creates an empty (0-byte) file. If it already exists, <code>touch</code> leaves the contents alone and only updates its "last modified" timestamp.</p>
+  <pre class="term"><span class="p">$ </span>touch todo.txt
+<span class="p">$ </span>ls -l todo.txt               <span class="o">-rw-r--r--. 1 asha asha 0 ... todo.txt  (0 bytes)</span>
+<span class="p">$ </span>echo "buy milk" &gt; note.txt   <span class="c"># create a file WITH text inside</span>
+<span class="p">$ </span>cat note.txt                 <span class="o">buy milk</span></pre>
+
+  <h3>2. <code>cp</code> — Copy Files &amp; Folders</h3>
+  <p>A copy creates a <b>brand-new, independent file</b>. If you edit the original later, the copy does <b>not</b> change.</p>
+  <div class="tblwrap">
+    <table>
+      <tr><th>Form</th><th>Meaning</th></tr>
+      <tr><td><code>cp a.txt b.txt</code></td><td>Copy <code>a.txt</code> to a new file named <code>b.txt</code></td></tr>
+      <tr><td><code>cp a.txt b.txt c.txt Folder</code></td><td>Copy several files <b>into</b> <code>Folder</code> (the last word must be a folder)</td></tr>
+      <tr><td><code>cp -r Folder1 Folder2</code></td><td>Copy a whole folder and everything inside it (<b>r</b>ecursive)</td></tr>
+    </table>
+  </div>
+  <pre class="term"><span class="p">$ </span>cp note.txt note_backup.txt
+<span class="p">$ </span>cp -r school school_copy
+<span class="p">$ </span>cp school/maths.txt .          <span class="c"># the dot (.) = "into this current folder"</span>
+<span class="p">$ </span>cp school school2
+<span class="o">cp: -r not specified; omitting directory 'school'</span></pre>
+  <ul>
+    <li>Without <code>-r</code>, <code>cp</code> skips directories.</li>
+    <li>If a destination file already exists, <code>cp</code> <b>overwrites it silently</b> (add <code>-i</code> to ask first).</li>
+  </ul>
+
+  <h3>3. <code>mv</code> — Move &amp; Rename (Same Command!)</h3>
+  <p>In Linux, the full path <i>is</i> the file's name. Changing the folder part moves it; changing the filename part renames it. The data inside never changes.</p>
+  <pre class="term"><span class="p">$ </span>mv note.txt shopping.txt            <span class="c"># rename</span>
+<span class="p">$ </span>mv shopping.txt school/             <span class="c"># move into school</span>
+<span class="p">$ </span>mv -v school/shopping.txt .         <span class="c"># move back (-v shows what happened)</span>
+<span class="o">renamed 'school/shopping.txt' -&gt; './shopping.txt'</span>
+<span class="p">$ </span>mv school photos old_stuff          <span class="c"># last argument must be an existing folder</span></pre>
+  <ul>
+    <li><code>mv</code> moves folders <b>without</b> needing <code>-r</code>.</li>
+    <li>It overwrites silently unless you add <code>-i</code>.</li>
+    <li>On the same partition, a move is instant (only the name entry changes). Between different partitions, Linux copies the data and deletes the original.</li>
+  </ul>
+
+  <h3>4. <code>mkdir</code> — Create Folders</h3>
+  <pre class="term"><span class="p">$ </span>mkdir music
+<span class="p">$ </span>mkdir music videos docs                      <span class="c"># create several folders at once</span>
+<span class="p">$ </span>mkdir -p trip/day1 trip/day2 trip/day3       <span class="c"># -p builds missing parent folders too</span></pre>
+  <div class="warn"><b>The <code>mkdir -p</code> Typo Trap</b>Suppose you want a folder <code>seen</code> inside <code>videos</code>, but you accidentally type <code>video</code>:<br>&bull; <code>mkdir video/seen</code> &rarr; <b>gives an error</b> (protects you!).<br>&bull; <code>mkdir -p video/seen</code> &rarr; <b>no error</b>; it quietly creates a brand-new misspelled folder <code>video</code>. Double-check spelling before using <code>-p</code>.</div>
+
+  <h3>5. <code>rm</code> &amp; <code>rmdir</code> — Delete Files &amp; Folders</h3>
+  <div class="tblwrap">
+    <table>
+      <tr><th>Command</th><th>What It Does</th></tr>
+      <tr><td><code>rm file.txt</code></td><td>Deletes a file immediately (fails on folders)</td></tr>
+      <tr><td><code>rmdir folder</code></td><td>Deletes a folder <b>only if it is completely empty</b> (safe)</td></tr>
+      <tr><td><code>rm -r folder</code></td><td>Deletes a folder <b>and everything inside it</b> (recursive)</td></tr>
+      <tr><td><code>rm -ri folder</code></td><td>Interactive recursive delete: asks before deleting every item</td></tr>
+    </table>
+  </div>
+
+  <h3>Useful Options Across <code>cp</code>, <code>mv</code>, and <code>rm</code></h3>
+  <div class="tblwrap">
+    <table>
+      <tr><th>Option</th><th><code>cp</code></th><th><code>mv</code></th><th><code>rm</code></th></tr>
+      <tr><td><code>-r</code></td><td>Include folders</td><td>Not needed</td><td>Delete folders recursively</td></tr>
+      <tr><td><code>-i</code></td><td>Ask before overwriting</td><td>Ask before overwriting</td><td>Ask before deleting</td></tr>
+      <tr><td><code>-f</code></td><td>Force overwrite</td><td>Force overwrite</td><td>Force, never ask, ignore missing files</td></tr>
+      <tr><td><code>-v</code></td><td>Verbose (show each copy)</td><td>Verbose (show each move)</td><td>Verbose (show each deletion)</td></tr>
+      <tr><td><code>-p</code> / <code>-a</code></td><td>Preserve timestamps/owner / Archive mode</td><td>—</td><td>—</td></tr>
+    </table>
+  </div>
+  <div class="warn"><b>No Recycle Bin on the Command Line!</b><code>rm</code> deletes immediately — there is <b>no undo</b> and no Trash folder on a CLI server. If you combine <code>-i</code> and <code>-f</code>, <b><code>-f</code> wins</b> and nothing is asked. Before deleting with wildcards, always follow 3 safe habits: (1) check <code>pwd</code>, (2) preview with <code>ls</code> or <code>echo</code>, (3) then run <code>rm</code>.</div>
+
+  <h3>Restore vs Recovery (If You Delete Something Important)</h3>
+  <div class="two">
+    <div class="box" style="border-top-color:var(--ok)">
+      <h3 style="color:var(--ok)">Restore (Reliable)</h3>
+      <ul>
+        <li>Uses an existing copy (backup or <b>VM snapshot</b>).</li>
+        <li>Fast, clean, and reliable. Always take a VM snapshot before risky practice!</li>
+      </ul>
+    </div>
+    <div class="box" style="border-top-color:var(--warn)">
+      <h3 style="color:var(--warn)">Recovery (Last Resort)</h3>
+      <ul>
+        <li>No backup exists; tools like <code>testdisk</code> or <code>photorec</code> try to dig raw data off the disk.</li>
+        <li>Uncertain — stop writing to the disk immediately so blocks aren't overwritten.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 2: WHAT IS AN INODE? -->
+<section id="s2">
+  <h2><span class="n">2</span>Understanding Inodes (The Foundation of Links)</h2>
+  <div class="why"><b>Phone contacts analogy:</b> When you call "Mom", three things work together: the <b>contact name</b> ("Mom" = file name), the <b>contact card</b> with number &amp; birthday (= the <b>inode</b>), and the <b>real person</b> who picks up (= the <b>data</b> on disk).</div>
+
+  <p>In Linux, every file is actually <b>three separate pieces</b>:</p>
+
+  <!-- Visual 1: Name -> Inode -> Data -->
+  <svg class="dg" viewBox="0 0 860 185" role="img" aria-label="Linux file structure: Name points to Inode which points to Data">
+    <defs><marker id="m1" markerWidth="10" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" class="ah"/></marker></defs>
+    <rect class="bs" x="14" y="28" width="215" height="100" rx="12"/>
+    <text class="bd" x="121" y="56" text-anchor="middle" style="fill:var(--c)">1. FILE NAME</text>
+    <text class="bd" x="121" y="82" text-anchor="middle">report.txt</text>
+    <text class="sm" x="121" y="106" text-anchor="middle">Stored inside a directory</text>
+
+    <line class="ar" x1="229" y1="78" x2="298" y2="78" marker-end="url(#m1)"/>
+    <text class="sm" x="263" y="68" text-anchor="middle">points to</text>
+
+    <rect class="wn" x="306" y="24" width="248" height="108" rx="12"/>
+    <text class="bd" x="430" y="50" text-anchor="middle" style="fill:var(--warn)">2. INODE #8924107</text>
+    <text class="sm" x="430" y="72" text-anchor="middle">Type, permissions, owner, group</text>
+    <text class="sm" x="430" y="92" text-anchor="middle">Size, timestamps, SELinux label</text>
+    <text class="sm" x="430" y="112" text-anchor="middle">Link count + disk data pointers</text>
+
+    <line class="ar" x1="554" y1="78" x2="623" y2="78" marker-end="url(#m1)"/>
+    <text class="sm" x="588" y="68" text-anchor="middle">points to</text>
+
+    <rect class="ok" x="631" y="28" width="215" height="100" rx="12"/>
+    <text class="bd" x="738" y="56" text-anchor="middle" style="fill:var(--ok)">3. DATA BLOCKS</text>
+    <text class="bd" x="738" y="82" text-anchor="middle">"Quarterly numbers…"</text>
+    <text class="sm" x="738" y="106" text-anchor="middle">Actual file content on disk</text>
+
+    <text class="sm" x="430" y="164" text-anchor="middle">A directory is just a lookup table mapping "filename &rarr; inode number". The filename is NOT stored inside the inode!</text>
+  </svg>
+
+  <ul>
+    <li>Because the <b>name</b> is separate from the <b>inode</b>, <b>one file can have multiple names</b>. That single design makes hard links possible.</li>
+    <li>Inode numbers are unique only <b>inside one file system</b> (two different partitions can both have inode #12).</li>
+    <li>Run <code>df -i</code> to check inode usage — a disk can run out of inodes even with free space if there are millions of tiny files!</li>
+  </ul>
+
+  <h3>Inspect an Inode with <code>ls -i</code> and <code>stat</code></h3>
+  <pre class="term"><span class="p">$ </span>echo "Dear Sam" &gt; letter.txt
+<span class="p">$ </span>ls -i letter.txt                 <span class="c"># -i = show inode number</span>
+<span class="o">1049233 letter.txt</span>
+<span class="p">$ </span>stat letter.txt                  <span class="c"># show every detail stored in the inode</span>
+<span class="o">  File: letter.txt
+  Size: 9          Blocks: 8          IO Block: 4096   regular file
+Device: fd00h/64768d  Inode: 1049233   Links: 1
+Access: (0644/-rw-r--r--)  Uid: ( 1000/ asha)   Gid: ( 1000/ asha)
+Context: unconfined_u:object_r:user_home_t:s0
+Access: 2026-10-21 20:10:11    # last time READ
+Modify: 2026-10-21 20:10:11    # last time CONTENT changed
+Change: 2026-10-21 20:10:11    # last time INODE metadata changed (permissions, owner, name)
+ Birth: 2026-10-21 20:10:11    # when created</span></pre>
+</section>
+
+<!-- SECTION 3: HARD LINKS -->
+<section id="s3">
+  <h2><span class="n">3</span>Hard Links (A Second Name for the Same File)</h2>
+  <div class="why"><b>Nickname analogy:</b> Your friend Sam is called "Sam" by you and "Sammy" by his family. Two names, <b>one person</b>. If you stop using "Sam", the person still exists because "Sammy" still points to him.</div>
+
+  <p><code>ln</code> creates another directory entry (name) pointing directly to the <b>exact same inode</b>. Neither name is the "original" — both are equal names for the same data.</p>
+
+  <!-- Visual 2: Hard Link Diagram -->
+  <svg class="dg" viewBox="0 0 860 190" role="img" aria-label="Hard link diagram: two names pointing to the same inode">
+    <defs><marker id="m2" markerWidth="10" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" class="ah"/></marker></defs>
+    <rect class="bs" x="20" y="24" width="210" height="48" rx="10"/><text class="bd" x="125" y="53" text-anchor="middle">letter.txt</text>
+    <rect class="bs" x="20" y="112" width="210" height="48" rx="10"/><text class="bd" x="125" y="141" text-anchor="middle">letter-hard.txt</text>
+
+    <path class="ar" d="M230 48 L345 84" marker-end="url(#m2)"/>
+    <path class="ar" d="M230 136 L345 104" marker-end="url(#m2)"/>
+
+    <rect class="wn" x="352" y="52" width="210" height="80" rx="12"/>
+    <text class="bd" x="457" y="84" text-anchor="middle" style="fill:var(--warn)">INODE #1049233</text>
+    <text class="bd" x="457" y="108" text-anchor="middle">Links: 2</text>
+
+    <line class="ar" x1="562" y1="92" x2="640" y2="92" marker-end="url(#m2)"/>
+
+    <rect class="ok" x="648" y="52" width="190" height="80" rx="12"/>
+    <text class="bd" x="743" y="84" text-anchor="middle" style="fill:var(--ok)">DATA</text>
+    <text x="743" y="108" text-anchor="middle">"Dear Sam"</text>
+    <text class="sm" x="430" y="178" text-anchor="middle">Same inode number, same permissions, same data. Link count rises to 2.</text>
+  </svg>
+
+  <pre class="term"><span class="p">$ </span>ln letter.txt letter-hard.txt             <span class="c"># Syntax: ln EXISTING_FILE NEW_LINK</span>
+<span class="p">$ </span>ls -il letter.txt letter-hard.txt
+<span class="o">1049233 -rw-r--r--. 2 asha asha 9 Oct 21 20:10 letter-hard.txt
+1049233 -rw-r--r--. 2 asha asha 9 Oct 21 20:10 letter.txt</span>
+
+<span class="p">$ </span>rm letter.txt                             <span class="c"># delete the first name</span>
+<span class="p">$ </span>cat letter-hard.txt                       <span class="o">Dear Sam  (data is still safe! Links drops to 1)</span></pre>
+  <p>The file's data is only freed when the <b>last</b> hard link is deleted (when the link count reaches <code>0</code>).</p>
+
+  <div class="warn"><b>Two Strict Limits of Hard Links</b>
+    1. <b>Regular files only</b> — you cannot hard-link a directory.<br>
+    2. <b>Same file system only</b> — inode numbers only have meaning inside their own partition. Trying to hard-link between <code>/boot</code> and <code>/home</code> fails with: <code>Invalid cross-device link</code>.
+  </div>
+</section>
+
+<!-- SECTION 4: SYMBOLIC LINKS -->
+<section id="s4">
+  <h2><span class="n">4</span>Symbolic Links (Shortcuts That Store a Path)</h2>
+  <div class="why"><b>Sticky note analogy:</b> A symlink (soft link) is a sticky note saying <i>"the file you want is at /home/asha/practice/letter.txt."</i> It is <b>not</b> the file itself — if the target is deleted or renamed, the note points at nothing (a <b>dangling link</b>).</div>
+
+  <p>Technically, a symlink is a <b>tiny separate file with its own inode</b> whose content is simply the <b>path text</b> of the target.</p>
+
+  <!-- Visual 3: Symlink Chain & Dangling Link -->
+  <svg class="dg" viewBox="0 0 860 250" role="img" aria-label="Symbolic link chain and dangling link after target deletion">
+    <defs>
+      <marker id="m3" markerWidth="10" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" class="ah"/></marker>
+      <marker id="m3b" markerWidth="10" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" class="ah-bad"/></marker>
+    </defs>
+    <text class="bd" x="14" y="22" style="fill:var(--c)">Working Symbolic Link Chain</text>
+    <rect class="bs" x="14" y="38" width="160" height="48" rx="10"/><text class="bd" x="94" y="67" text-anchor="middle">letter-soft.txt</text>
+    <line class="ar" x1="174" y1="62" x2="218" y2="62" marker-end="url(#m3)"/>
+    <rect class="bs" x="224" y="32" width="195" height="60" rx="10"/>
+    <text class="bd" x="321" y="55" text-anchor="middle">INODE #1049240</text>
+    <text class="sm" x="321" y="75" text-anchor="middle">stores text: "letter.txt"</text>
+    <line class="ar" x1="419" y1="62" x2="463" y2="62" marker-end="url(#m3)"/>
+    <rect class="ok" x="469" y="38" width="135" height="48" rx="10"/><text class="bd" x="536" y="67" text-anchor="middle">letter.txt</text>
+    <line class="ar" x1="604" y1="62" x2="648" y2="62" marker-end="url(#m3)"/>
+    <rect class="wn" x="654" y="32" width="190" height="60" rx="10"/>
+    <text class="bd" x="749" y="55" text-anchor="middle">INODE #1049233</text>
+    <text class="sm" x="749" y="75" text-anchor="middle">&rarr; "Dear Sam"</text>
+
+    <text class="bd" x="14" y="138" style="fill:var(--bad)">After Deleting letter.txt (Dangling / Broken Link)</text>
+    <rect class="bs" x="14" y="156" width="160" height="48" rx="10"/><text class="bd" x="94" y="185" text-anchor="middle">letter-soft.txt</text>
+    <line class="ar" x1="174" y1="180" x2="218" y2="180" marker-end="url(#m3)"/>
+    <rect class="bs" x="224" y="150" width="195" height="60" rx="10"/>
+    <text class="bd" x="321" y="173" text-anchor="middle">still says "letter.txt"</text>
+    <text class="sm" x="321" y="193" text-anchor="middle">(the sticky note is intact)</text>
+    <line class="ar-bad" x1="419" y1="180" x2="463" y2="180" marker-end="url(#m3b)"/>
+    <rect class="bdx" x="469" y="156" width="135" height="48" rx="10" style="stroke-dasharray:6 4"/><text class="bd" x="536" y="185" text-anchor="middle" style="fill:var(--bad)">&#10005; gone</text>
+    <text class="sm" x="630" y="184">Result: "No such file or directory"</text>
+    <text class="sm" x="430" y="238" text-anchor="middle">If you later create a brand-new file named letter.txt, the symlink automatically works ("revives") again!</text>
+  </svg>
+
+  <pre class="term"><span class="p">$ </span>echo "Dear Sam" &gt; letter.txt
+<span class="p">$ </span>ln -s letter.txt letter-soft.txt
+<span class="p">$ </span>ls -l letter-soft.txt
+<span class="o">lrwxrwxrwx. 1 asha asha 10 Oct 21 20:20 letter-soft.txt -&gt; letter.txt</span></pre>
+  <ul>
+    <li><code>l</code> at the start = symbolic link. <code>rwxrwxrwx</code> is always displayed, but the <b>target's permissions</b> are what actually control access.</li>
+    <li>Size <code>10</code> = number of characters in the stored path (<code>letter.txt</code> has 10 characters).</li>
+    <li><b>Big advantages:</b> Symlinks CAN point to <b>directories</b> and CAN cross <b>different file systems</b>.</li>
+  </ul>
+
+  <h3>The Relative-Target Trap &amp; Directory Symlinks</h3>
+  <p>If you use a relative target in <code>ln -s</code>, Linux reads it <b>relative to the folder where the link lives</b>, not where you typed the command. <b>Best habit:</b> always use an <b>absolute path</b> for the symlink target!</p>
+  <pre class="term"><span class="p">$ </span>ln -s /home/asha/practice/files/a.txt links/c.soft   <span class="c"># absolute target: always safe!</span>
+<span class="p">$ </span>ln -s /var/log ~/mylogs                              <span class="c"># symlink to a folder</span>
+<span class="p">$ </span>cd ~/mylogs &amp;&amp; pwd                                   <span class="o">/home/asha/mylogs</span>
+<span class="p">$ </span>cd -P ~/mylogs &amp;&amp; pwd                                <span class="o">/var/log  (-P follows to real path)</span></pre>
+</section>
+
+<!-- SECTION 5: LINK MANAGEMENT & COMPARISON -->
+<section id="s5">
+  <h2><span class="n">5</span>Hard Links vs Symbolic Links vs Copies</h2>
+  <div class="why"><b>Remember in 6 words:</b> <b>Hard link</b> follows the <b>DATA</b>. <b>Symlink</b> follows the <b>NAME</b>. <b>Copy</b> is completely independent.</div>
+
+  <div class="tblwrap">
+    <table>
+      <tr><th>Feature</th><th>Hard Link (<code>ln</code>)</th><th>Symbolic Link (<code>ln -s</code>)</th></tr>
+      <tr><td><b>What it is</b></td><td>Another equal <b>name</b> for the same file</td><td>A tiny file storing a <b>path</b></td></tr>
+      <tr><td><b>Inode</b></td><td><b>Same</b> inode as original</td><td>Its <b>own</b> new inode</td></tr>
+      <tr><td><b>Link count</b></td><td>Increases (+1)</td><td>Stays <code>1</code></td></tr>
+      <tr><td><b>Works on directories?</b></td><td>No</td><td><b>Yes</b></td></tr>
+      <tr><td><b>Crosses file systems?</b></td><td>No</td><td><b>Yes</b></td></tr>
+      <tr><td><b><code>ls -l</code> shows</b></td><td>Looks like a normal file (<code>-</code>)</td><td>Starts with <code>l</code> and shows <code>-&gt;</code></td></tr>
+      <tr><td><b>Original deleted / renamed</b></td><td><b>Still works!</b></td><td><b>Breaks</b> (dangling link)</td></tr>
+      <tr><td><b>New file with old name</b></td><td>Not connected</td><td><b>Works again</b> (revives)</td></tr>
+    </table>
+  </div>
+
+  <div class="warn"><b>When a Hard Link Stops Syncing</b>Appending with <code>&gt;&gt;</code> keeps the same inode so hard links stay synced. However, some tools (like <code>sed -i</code> or certain text editors) save by writing a <b>brand-new file</b> (new inode) and replacing the old one — breaking the hard link's sync. Symlinks are not affected because they follow the name.</div>
+
+  <h3>Helpful Link Inspection Commands</h3>
+  <pre class="term"><span class="p">$ </span>stat -L report.soft             <span class="c"># follow the symlink and inspect the TARGET</span>
+<span class="p">$ </span>readlink -f report.soft         <span class="c"># print the full real path of the target</span>
+<span class="p">$ </span>find . -samefile report.txt     <span class="c"># list all hard links sharing this inode</span>
+<span class="p">$ </span>find . -xtype l                 <span class="c"># find broken (dangling) symlinks</span>
+<span class="p">$ </span>unlink report.soft              <span class="c"># delete the link safely (never touches target)</span></pre>
+</section>
+
+<!-- SECTION 6: SHELL EXPANSIONS & QUOTING -->
+<section id="s6">
+  <h2><span class="n">6</span>Matching File Names with Shell Expansions &amp; Quoting</h2>
+  <div class="why"><b>The Big Idea:</b> Before a command like <code>ls</code> or <code>rm</code> runs, <b>Bash rewrites your pattern first</b>. The command never sees <code>a*</code> — it only receives the expanded list of filenames.</div>
+
+  <!-- Visual 4: Shell Expansion Pipeline -->
+  <svg class="dg" viewBox="0 0 860 118" role="img" aria-label="How Bash expands rm a* before running rm">
+    <defs><marker id="m4" markerWidth="10" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" class="ah"/></marker></defs>
+    <rect class="bs" x="14" y="22" width="195" height="54" rx="10"/><text class="bd" x="111" y="54" text-anchor="middle">rm a*</text>
+    <line class="ar" x1="209" y1="49" x2="295" y2="49" marker-end="url(#m4)"/>
+    <rect class="bdx" x="302" y="18" width="256" height="62" rx="10"/>
+    <text class="bd" x="430" y="45" text-anchor="middle">BASH SHELL EXPANDS</text>
+    <text class="sm" x="430" y="66" text-anchor="middle">finds existing files starting with "a"</text>
+    <line class="ar" x1="558" y1="49" x2="644" y2="49" marker-end="url(#m4)"/>
+    <rect class="ok" x="651" y="22" width="195" height="54" rx="10"/><text class="bd" x="748" y="54" text-anchor="middle">rm apple apricot</text>
+    <text class="sm" x="111" y="102" text-anchor="middle">What you type</text>
+    <text class="sm" x="748" y="102" text-anchor="middle">What rm actually runs</text>
+  </svg>
+
+  <div class="tip"><b>Safety Trick: Preview with <code>echo</code></b>Put <code>echo</code> in front of any pattern first: <code>echo a*</code> safely prints what Bash will match, before you ever run <code>rm a*</code>.</div>
+
+  <h3>1. Wildcard Expansion (Globbing — Finds <i>Existing</i> Files)</h3>
+  <div class="tblwrap">
+    <table>
+      <tr><th>Pattern</th><th>Matches</th><th>Example (from <code>apple apricot banana kiwi mango</code>)</th></tr>
+      <tr><td><code>*</code></td><td>Zero or more characters</td><td><code>a*</code> &rarr; <code>apple apricot</code></td></tr>
+      <tr><td><code>?</code></td><td>Exactly <b>one</b> character</td><td><code>????</code> &rarr; <code>kiwi</code> (4 letters); <code>???*</code> &rarr; at least 3 letters</td></tr>
+      <tr><td><code>[abc]</code> / <code>[a-c]</code></td><td>One character from the list or range</td><td><code>[ab]*</code> &rarr; <code>apple apricot banana</code></td></tr>
+      <tr><td><code>[!abc]</code> / <code>[^abc]</code></td><td>One character <b>NOT</b> in the list</td><td><code>[!a]*</code> &rarr; <code>banana kiwi mango</code></td></tr>
+      <tr><td><code>[[:digit:]]</code></td><td>One digit (0–9)</td><td>Also: <code>[[:alpha:]]</code>, <code>[[:lower:]]</code>, <code>[[:upper:]]</code>, <code>[[:alnum:]]</code>, <code>[[:punct:]]</code>, <code>[[:space:]]</code></td></tr>
+    </table>
+  </div>
+  <ul>
+    <li>Wildcards <b>skip hidden dot-files</b> unless you explicitly type the leading dot.</li>
+    <li>Always use <b>double brackets</b> for character classes: <code>[[:digit:]]</code> (single <code>[digit]</code> matches the letters d, i, g, or t!).</li>
+  </ul>
+
+  <h3>2. Brace Expansion (<code>{ }</code> — <i>Creates</i> New Text)</h3>
+  <p>Unlike wildcards (which search existing files), brace expansion <b>generates strings</b> — great for creating many files or folders in one command:</p>
+  <pre class="term"><span class="p">$ </span>echo report_{jan,feb,mar}.txt      <span class="o">report_jan.txt report_feb.txt report_mar.txt</span>
+<span class="p">$ </span>echo photo{1..5}.jpg               <span class="o">photo1.jpg photo2.jpg photo3.jpg photo4.jpg photo5.jpg</span>
+<span class="p">$ </span>echo file{01..05}                  <span class="o">file01 file02 file03 file04 file05</span>
+<span class="p">$ </span>mkdir -p trip/{day1,day2,day3}       <span class="c"># creates 3 subfolders at once</span>
+<span class="p">$ </span>touch week{1..2}_day{1..5}.log     <span class="c"># creates 10 files (every combination)</span></pre>
+
+  <h3>3. Tilde (<code>~</code>), Variable (<code>$VAR</code>), and Command Substitution (<code>$( )</code>)</h3>
+  <pre class="term"><span class="p">$ </span>echo ~ ~ravi                        <span class="o">/home/asha /home/ravi  (user home folders)</span>
+<span class="p">$ </span>city=Pune                           <span class="c"># NO spaces around =</span>
+<span class="p">$ </span>echo ${city}_trip                   <span class="o">Pune_trip  (braces separate variable name from _trip)</span>
+<span class="p">$ </span>cp notes.txt notes_$(date +%F).txt  <span class="c"># $( ) pastes command output -> notes_2026-10-21.txt</span></pre>
+  <p>Prefer <code>$(command)</code> over older backticks (<code>`command`</code>) — it is easier to read and can be nested.</p>
+
+  <h3>4. Quoting: Turning Expansion Off</h3>
+  <div class="tblwrap">
+    <table>
+      <tr><th>Item</th><th>No Quotes</th><th>Double Quotes (<code>" "</code>)</th><th>Single Quotes (<code>' '</code>)</th><th>Backslash (<code>\</code>)</th></tr>
+      <tr><td><code>$name</code> (variable)</td><td>Expands</td><td><b>Expands</b></td><td>Literal text</td><td><code>\$name</code> &rarr; Literal</td></tr>
+      <tr><td><code>$(date)</code> (command)</td><td>Runs</td><td><b>Runs</b></td><td>Literal text</td><td>Protects 1 char</td></tr>
+      <tr><td><code>*</code> (wildcard)</td><td>Matches files</td><td><b>Literal (blocked)</b></td><td>Literal (blocked)</td><td><code>\*</code> &rarr; Literal</td></tr>
+      <tr><td>Spaces</td><td>Splits words</td><td>Kept as 1 item</td><td>Kept as 1 item</td><td><code>my\ file</code> &rarr; 1 item</td></tr>
+    </table>
+  </div>
+  <div class="warn"><b>Watch Out for <code>!</code> in Double Quotes</b><code>echo "Hello!"</code> can trigger Bash history expansion and give an error. Use single quotes (<code>'Hello!'</code>) for text containing an exclamation mark.</div>
+</section>
+
+<!-- SECTION 7: PRACTICE PROJECT -->
+<section id="project">
+  <h2><span class="n">7</span>Hands-On Practice Project: Family Recipe Book</h2>
+  <div class="why"><b>Why?</b> This mini project combines every Chapter 7 skill — <code>mkdir -p</code>, brace expansion, <code>cp</code>, <code>mv</code>, wildcards, hard/soft links, command substitution, and safe cleanup.</div>
+
+  <pre class="term"><span class="c"># Step 1: Build folders &amp; files using brace expansion</span>
+<span class="p">$ </span>cd ~/practice
+<span class="p">$ </span>mkdir -p recipes/{breakfast,lunch,dinner}
+<span class="p">$ </span>touch recipes/breakfast/{poha,upma,idli}.txt
+<span class="p">$ </span>touch recipes/lunch/{dal,rajma}.txt
+<span class="p">$ </span>touch recipes/dinner/{paneer,khichdi}.txt
+
+<span class="c"># Step 2: Copy &amp; rename</span>
+<span class="p">$ </span>mkdir favourites
+<span class="p">$ </span>cp recipes/lunch/dal.txt favourites/
+<span class="p">$ </span>cp -r recipes/dinner favourites/
+<span class="p">$ </span>mv recipes/breakfast/upma.txt recipes/breakfast/rava_upma.txt
+
+<span class="c"># Step 3: Wildcards</span>
+<span class="p">$ </span>ls recipes/*/*a.txt                       <span class="c"># recipes ending in "a"</span>
+<span class="p">$ </span>cp recipes/lunch/*.txt favourites/
+
+<span class="c"># Step 4: Hard link vs Symlink test</span>
+<span class="p">$ </span>echo "2 cups rajma, onions, spices" &gt; recipes/lunch/rajma.txt
+<span class="p">$ </span>ln recipes/lunch/rajma.txt favourites/rajma_hard.txt
+<span class="p">$ </span>ln -s ~/practice/recipes/dinner/paneer.txt favourites/paneer_link.txt
+<span class="p">$ </span>mv recipes/dinner/paneer.txt recipes/dinner/paneer_butter.txt
+<span class="p">$ </span>cat favourites/paneer_link.txt            <span class="c"># broken (symlink followed old name)</span>
+<span class="p">$ </span>mv recipes/lunch/rajma.txt recipes/lunch/rajma_masala.txt
+<span class="p">$ </span>cat favourites/rajma_hard.txt             <span class="c"># still works (hard link followed data)</span>
+
+<span class="c"># Step 5: Dated backup using command substitution</span>
+<span class="p">$ </span>cp favourites/dal.txt favourites/dal_$(date +%F).txt
+
+<span class="c"># Step 6: Clean up safely</span>
+<span class="p">$ </span>rm -r favourites
+<span class="p">$ </span>cd ~ &amp;&amp; rm -r ~/practice</pre>
+</section>
+
+<!-- SECTION 8: COMMON MISTAKES -->
+<section id="mistakes">
+  <h2><span class="n">8</span>Common Mistakes &amp; Gotchas (Chapter 7)</h2>
+  <div class="tblwrap">
+    <table>
+      <tr><th>Mistake</th><th>Result</th><th>Fix</th></tr>
+      <tr><td><code>cp dir newdir</code> without <code>-r</code></td><td>"omitting directory"</td><td>Add <code>-r</code></td></tr>
+      <tr><td><code>ln link target</code> (reversed order)</td><td>Wrong or failing link</td><td>Existing target <b>first</b>, new link name <b>second</b></td></tr>
+      <tr><td>Relative path in <code>ln -s</code></td><td>Broken (dangling) symlink</td><td>Use an absolute path for the target</td></tr>
+      <tr><td>Hard link across partitions</td><td>"Invalid cross-device link"</td><td>Use a symbolic link (<code>ln -s</code>)</td></tr>
+      <tr><td><code>rm dir</code> or <code>rmdir -r dir</code></td><td>Error (<code>rmdir</code> has no <code>-r</code>)</td><td>Use <code>rm -r dir</code> (or <code>rmdir</code> if empty)</td></tr>
+      <tr><td><code>echo '$HOME'</code></td><td>Prints literal <code>$HOME</code></td><td>Use double quotes <code>"$HOME"</code></td></tr>
+      <tr><td>Expecting <code>cp</code> to stay synced</td><td>Independent copy</td><td>Use a hard link or symlink</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- SECTION 9: ALL COMMANDS -->
+<section id="commands">
+  <h2><span class="n">9</span>All Commands in Chapter 7 (One-Page List)</h2>
+  <div class="why"><b>Why?</b> One compact reference list to revise every Chapter 7 command.</div>
+  <div class="tblwrap">
+    <table class="cmdtable">
+      <tr><th>Command</th><th>Purpose</th></tr>
+      <tr><td><code>touch FILE</code></td><td>Create an empty file or update its timestamp</td></tr>
+      <tr><td><code>mkdir a b</code> / <code>mkdir -p a/b/c</code></td><td>Create folders / create nested parent folders</td></tr>
+      <tr><td><code>cp f1 f2</code> / <code>cp -r d1 d2</code></td><td>Copy a file / copy a directory recursively</td></tr>
+      <tr><td><code>mv old new</code> / <code>mv f dir/</code></td><td>Rename or move files and directories</td></tr>
+      <tr><td><code>rm FILE</code> / <code>rm -r DIR</code> / <code>rm -ri DIR</code></td><td>Delete file / delete folder recursively / ask each time</td></tr>
+      <tr><td><code>rmdir DIR</code></td><td>Delete an <b>empty</b> directory safely</td></tr>
+      <tr><td><code>ls -i</code> / <code>stat FILE</code> / <code>df -i</code></td><td>Show inode number / full metadata / inode disk usage</td></tr>
+      <tr><td><code>ln TARGET LINK</code></td><td>Create a <b>hard link</b> (same inode, files only, same FS)</td></tr>
+      <tr><td><code>ln -s TARGET LINK</code></td><td>Create a <b>symbolic link</b> (shortcut, works on folders &amp; across FS)</td></tr>
+      <tr><td><code>readlink -f LINK</code> / <code>stat -L LINK</code></td><td>Show real target path / inspect the target behind a symlink</td></tr>
+      <tr><td><code>find . -samefile FILE</code></td><td>Find all hard links pointing to the same inode</td></tr>
+      <tr><td><code>find . -xtype l</code></td><td>Find broken (dangling) symlinks</td></tr>
+      <tr><td><code>unlink LINK</code></td><td>Remove a single link name without touching the target</td></tr>
+      <tr><td><code>echo PATTERN</code></td><td>Safely preview shell wildcard/brace expansion</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- SECTION 10: INTERVIEW Q&A -->
+<section id="interview">
+  <h2><span class="n">10</span>Interview Questions (Click to Reveal Answer)</h2>
+  <div class="why"><b>Practice tip:</b> Answer each question out loud in your own words first, then click to check.</div>
+
+  <details>
+    <summary>1. What is an inode in Linux, and what does it store?</summary>
+    <div class="ans">An <b>inode</b> (index node) is a metadata record for a file. It stores file type, permissions, owner/group, size, timestamps, SELinux label, link count, and pointers to the data blocks on disk. It does <b>not</b> store the filename (filenames live in directories).</div>
+  </details>
+
+  <details>
+    <summary>2. What is the difference between a Hard Link and a Symbolic Link (Symlink)?</summary>
+    <div class="ans">A <b>hard link</b> (<code>ln</code>) is another equal name pointing to the <b>same inode</b> (same file system, regular files only, survives deletion/renaming of original). A <b>symlink</b> (<code>ln -s</code>) has its <b>own inode</b> and stores a <b>path</b> (works for directories and across file systems, breaks if target is deleted/renamed).</div>
+  </details>
+
+  <details>
+    <summary>3. What is a dangling link, and how can it happen?</summary>
+    <div class="ans">A <b>dangling link</b> is a broken symbolic link whose target file was deleted or moved. You can find dangling symlinks with <code>find . -xtype l</code>.</div>
+  </details>
+
+  <details>
+    <summary>4. Can a Linux disk run out of space even when <code>df -h</code> shows free gigabytes?</summary>
+    <div class="ans">Yes! If there are millions of tiny files, the file system can run out of <b>inodes</b>. Check inode usage with <code>df -i</code>.</div>
+  </details>
+
+  <details>
+    <summary>5. What is the difference between <code>rmdir</code> and <code>rm -r</code>?</summary>
+    <div class="ans"><code>rmdir</code> deletes a directory <b>only if it is empty</b>. <code>rm -r</code> deletes a directory <b>and everything inside it</b> recursively.</div>
+  </details>
+
+  <details>
+    <summary>6. Why is <code>rm</code> dangerous on the Linux command line?</summary>
+    <div class="ans">There is <b>no Recycle Bin or undo</b> on the CLI. Once unlinked (and link count hits 0), the file is gone immediately unless you restore from a backup or VM snapshot.</div>
+  </details>
+
+  <details>
+    <summary>7. What is the difference between wildcard expansion (<code>*</code>) and brace expansion (<code>{ }</code>)?</summary>
+    <div class="ans"><b>Wildcards</b> (<code>*</code>, <code>?</code>, <code>[ ]</code>) match <b>existing</b> files on disk. <b>Brace expansion</b> (<code>file{1..5}.txt</code>) <b>generates</b> new text strings even if the files do not exist yet.</div>
+  </details>
+
+  <details>
+    <summary>8. What is the difference between single quotes (<code>' '</code>) and double quotes (<code>" "</code>) in Bash?</summary>
+    <div class="ans"><b>Double quotes</b> block wildcards (<code>*</code>) and preserve spaces, but still expand <b>variables (<code>$VAR</code>)</b> and <b>command substitution (<code>$(cmd)</code>)</b>. <b>Single quotes</b> treat everything strictly as literal text — nothing expands.</div>
+  </details>
+
+  <details>
+    <summary>9. What does <code>$(date +%F)</code> do inside a command like <code>cp notes.txt notes_$(date +%F).txt</code>?</summary>
+    <div class="ans">It uses <b>command substitution</b>: Bash runs <code>date +%F</code> first (producing e.g. <code>2026-10-21</code>) and inserts that output directly into the filename.</div>
+  </details>
+
+  <details>
+    <summary>10. What happens if you run <code>rm -rf</code> with both <code>-i</code> and <code>-f</code> flags?</summary>
+    <div class="ans"><code>-f</code> (force) overrides <code>-i</code> (interactive), so Linux will delete without asking for confirmation.</div>
+  </details>
+</section>
+
+<!-- SECTION 11: INTERACTIVE QUIZ -->
+<section id="quiz">
+  <h2><span class="n">11</span>Quiz: Test Yourself</h2>
+  <p class="lead">15 interview-style questions. Click an answer to check if you are right and why.</p>
+  <div class="qbar">
+    <span id="prog">Answered: 0 / 15</span>
+    <span id="sc">Correct: 0</span>
+    <button class="btn" id="rs" type="button">Restart quiz</button>
+  </div>
+  <div id="qs"></div>
+  <div id="result" role="status"></div>
+</section>
+
+<footer>RH124 &middot; Chapter 7 &middot; Managing Files, Links &amp; Shell Expansions (RHEL 10)</footer>
+</div>
+
+<script>
+const Q = [
+  {q:"Which option is REQUIRED for <code>cp</code> to copy a directory and its contents?",o:["-i","-r","-v","-f"],a:1,e:"cp skips directories unless you pass -r (recursive). mv does not need -r."},
+  {q:"What happens if you run <code>mkdir -p video/seen</code> when you meant <code>videos/seen</code>?",o:["It gives an error","It silently creates a brand-new misspelled folder named video","It deletes videos","It asks for confirmation"],a:1,e:"-p automatically creates missing parent folders, so typos are silently created."},
+  {q:"Which command deletes a directory ONLY if it is completely empty?",o:["rm dir","rmdir dir","rm -rf dir","unlink dir"],a:1,e:"rmdir safely removes only empty directories."},
+  {q:"Where is a file's NAME stored in Linux?",o:["Inside the inode","Inside the data blocks","Inside its parent directory","Inside /etc/passwd"],a:2,e:"A directory maps 'filename -> inode number'. The inode stores metadata, not the filename."},
+  {q:"Which command checks how many free INODES are left on each file system?",o:["ls -i","df -i","stat -i","free -i"],a:1,e:"df -i reports inode usage across mounted file systems."},
+  {q:"Which statement about HARD LINKS is TRUE?",o:["They can link to directories","They can cross different file systems","They share the same inode number and survive deleting the original name","They show an 'l' and '->' in ls -l"],a:2,e:"Hard links point directly to the same inode, so data remains safe until the last link is removed."},
+  {q:"What happens to a SYMBOLIC LINK if the original target file is renamed or deleted?",o:["It updates automatically","It becomes a broken (dangling) link","It turns into a hard link","It deletes itself"],a:1,e:"A symlink stores only the target's path/name, so renaming or deleting the target breaks it."},
+  {q:"What is the correct syntax to create a symbolic link named <code>mylink</code> pointing to <code>/var/log</code>?",o:["ln -s mylink /var/log","ln -s /var/log mylink","ln /var/log mylink","cp -s /var/log mylink"],a:1,e:"Always put the EXISTING target first and the NEW link name second: ln -s TARGET LINK."},
+  {q:"Which command finds broken (dangling) symbolic links in the current directory?",o:["find . -samefile","find . -xtype l","ls -l broken","stat -L"],a:1,e:"find . -xtype l locates broken symbolic links."},
+  {q:"Which wildcard pattern matches filenames that are EXACTLY 4 characters long?",o:["*4","????","[4]","{4}"],a:1,e:"Each ? matches exactly one character, so ???? matches 4-character names like kiwi."},
+  {q:"Which pattern matches filenames that do NOT start with the letter <code>a</code>?",o:["!a*","[!a]*","[a!]*","*?a"],a:1,e:"[!a]* (or [^a]*) excludes 'a' as the first character."},
+  {q:"What is the correct character class to match a single digit (0–9) in Bash globbing?",o:["[digit]","[[:digit:]]","{digit}","$digit"],a:1,e:"POSIX character classes require double brackets: [[:digit:]]."},
+  {q:"Which command creates <code>day1.txt</code> through <code>day7.txt</code> in a single line?",o:["touch day[1-7].txt","touch day{1..7}.txt","touch day*.txt","touch day(1..7).txt"],a:1,e:"Brace expansion {1..7} generates new names; wildcards only match existing files."},
+  {q:"What does <code>echo '$HOME'</code> print?",o:["/home/asha","The literal text $HOME","An empty line","An error"],a:1,e:"Single quotes disable all expansion and print literal text. Use double quotes to expand $HOME."},
+  {q:"What is the best safe way to preview what <code>rm a*</code> will match before deleting?",o:["Run rm -f a*","Run echo a* first","Run rmdir a*","Run stat a*"],a:1,e:"echo a* shows the exact filenames Bash expands the pattern into without deleting anything."}
+];
+const N=Q.length,qs=document.getElementById("qs"),prog=document.getElementById("prog"),sc=document.getElementById("sc"),res=document.getElementById("result");
+let done=0,good=0;
+function build(){
+  qs.innerHTML="";done=0;good=0;res.style.display="none";upd();
+  Q.forEach((it,i)=>{
+    const c=document.createElement("div");c.className="qcard";
+    const h=document.createElement("h3");h.innerHTML="<span>Q"+(i+1)+".</span>"+it.q;c.appendChild(h);
+    const ex=document.createElement("div");ex.className="exp";const bs=[];
+    it.o.forEach((t,j)=>{
+      const b=document.createElement("button");b.type="button";b.className="opt";b.textContent=t;
+      b.onclick=()=>{
+        bs.forEach(x=>x.disabled=true);bs[it.a].classList.add("right");
+        if(j===it.a){good++;ex.innerHTML="<b>Right.</b> "+it.e}else{b.classList.add("wrong");ex.innerHTML="<b>Not quite.</b> "+it.e}
+        ex.classList.add("show");done++;upd();if(done===N)finish();
+      };
+      bs.push(b);c.appendChild(b);
+    });
+    c.appendChild(ex);qs.appendChild(c);
+  });
+}
+function upd(){prog.textContent="Answered: "+done+" / "+N;sc.textContent="Correct: "+good}
+function finish(){
+  const p=Math.round(good*100/N);
+  const m=p>=85?"Great work. You are ready for Chapter 7 interview questions.":p>=60?"Good effort. Review the questions you missed.":"Read the chapter once more, then try again.";
+  res.innerHTML="<b>Final score: "+good+" / "+N+" ("+p+"%)</b><br>"+m;
+  res.style.display="block";res.scrollIntoView({behavior:"smooth",block:"center"});
+}
+document.getElementById("rs").onclick=()=>{build();document.getElementById("quiz").scrollIntoView({behavior:"smooth"})};
+build();
+</script>
+</body>
+</html>

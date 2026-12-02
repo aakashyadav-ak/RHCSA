@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RH124 Ch14: Accessing Removable Media & Finding Files</title>
+<style>
+:root{--bg:#eef2f5;--card:#fff;--ink:#12263a;--mute:#5d6f80;--line:#d5dde4;--track:#c3cfda;--ok:#12805c;--accent:#0f7b8a;--c:#2f6fd6;--c-soft:#e4edfb;--warn:#b4570a;--warn-soft:#fdf0e1;--tip:#12805c;--tip-soft:#e2f4ec;--bad:#b3261e;--bad-soft:#fbe9e7;--mark:#fff0a8;--term:#0f1b27;--term-ink:#d7e3ee;--term-p:#6fd3a0;--term-o:#8da0b1;--term-c:#e6b455;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1822;--card:#16232f;--ink:#e8eef3;--mute:#8da0b1;--line:#27394a;--track:#33485b;--ok:#3cc790;--accent:#4fc3d2;--c:#6b9bf0;--c-soft:#1b2d4a;--warn:#f0a35a;--warn-soft:#33261a;--tip:#3cc790;--tip-soft:#15302a;--bad:#f2867f;--bad-soft:#3a1d1b;--mark:#5a4a10;--term:#08111a;--term-ink:#d7e3ee;--term-p:#6fd3a0;--term-o:#8da0b1;--term-c:#e6b455;color-scheme:dark}}
+:root{--hero-bg:#12263a;--hero-text:#f3f6f8;--hero-mute:#b9c7d3}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",system-ui,sans-serif;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:32px 32px;background-attachment:fixed}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 72px}
+h1,h2,h3{font-family:Rockwell,"Roboto Slab",Georgia,serif;margin:0;line-height:1.25}
+a{color:var(--accent);font-weight:600}
+.back{display:inline-block;margin-bottom:12px;font-size:14px}
+.hero{background:var(--hero-bg);color:var(--hero-text);border-radius:18px;padding:28px}
+.hero small{color:var(--hero-mute);font-size:13px;letter-spacing:.04em}
+.hero h1{font-size:clamp(26px,4vw,38px);margin:6px 0 8px}
+.hero p{margin:0;color:var(--hero-mute);max-width:65ch}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}
+.toc a{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:5px 13px;font-size:13.5px;text-decoration:none;color:var(--ink);font-weight:500}
+.toc a:hover{border-color:var(--c);color:var(--c)}
+.toc a.ex{border-style:dashed}
+section{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:14px;padding:22px 24px;margin:22px 0}
+section.extra{border-top-style:dashed;border-top-color:var(--mute)}
+section.extra h2 .n{color:var(--mute)}
+section h2{font-size:23px;margin-bottom:4px}
+section h2 .n{color:var(--c);margin-right:8px}
+.tag{display:inline-block;font:600 12px "Segoe UI",system-ui,sans-serif;border:1px dashed var(--mute);color:var(--mute);border-radius:20px;padding:1px 10px;margin-left:8px;vertical-align:middle}
+section h3{font-size:17px;margin:22px 0 6px;color:var(--c)}
+.lead{color:var(--mute);margin:0 0 10px}
+.why{margin:10px 0 14px;padding:8px 14px;border-left:5px solid var(--accent);background:var(--bg);border-radius:0 10px 10px 0;font-size:15px}
+.why b{color:var(--accent)}
+p{margin:8px 0}
+mark,.k{background:var(--mark);color:inherit;border-radius:4px;padding:0 4px;font-weight:600}
+code{font-family:Consolas,"Cascadia Mono",monospace;font-size:.92em;background:var(--c-soft);border-radius:5px;padding:1px 6px}
+pre.term{background:var(--term);color:var(--term-ink);border-radius:10px;padding:14px 16px;overflow-x:auto;font:13.5px/1.55 Consolas,"Cascadia Mono",monospace;margin:10px 0;white-space:pre}
+pre.term .p{color:var(--term-p)}
+pre.term .o{color:var(--term-o)}
+pre.term .c{color:var(--term-c)}
+.file{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:10px 0}
+.file>b{display:block;background:var(--c-soft);padding:6px 14px;font-size:13.5px;font-family:Consolas,monospace}
+.file pre{margin:0;padding:12px 16px;background:var(--term);color:var(--term-ink);font:13.5px/1.6 Consolas,"Cascadia Mono",monospace;overflow-x:auto}
+.file .add{color:var(--term-p);font-weight:700}
+.note,.warn,.tip{border-radius:10px;padding:10px 14px;margin:12px 0;border-left:5px solid;font-size:15px}
+.note{background:var(--c-soft);border-color:var(--c)}
+.warn{background:var(--warn-soft);border-color:var(--warn)}
+.tip{background:var(--tip-soft);border-color:var(--tip)}
+.note b,.warn b,.tip b{display:block;margin-bottom:2px}
+.tblwrap{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:480px}
+th,td{border:1px solid var(--line);padding:8px 11px;text-align:left;vertical-align:top}
+th{background:var(--c-soft)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin:12px 0}
+.box{border:1px solid var(--line);border-top:4px solid var(--c);border-radius:12px;padding:12px 16px}
+.box h3{margin:0 0 6px}
+.box ul{margin:6px 0 0;padding-left:20px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:10px 0}
+.steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;padding:6px 0}
+.steps li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font:700 14px Rockwell,Georgia,serif;margin-top:1px}
+.steps li>span{flex:1}
+svg.dg{width:100%;height:auto;display:block;margin:14px 0}
+svg.dg text{font-family:"Segoe UI",system-ui,sans-serif;fill:var(--ink);font-size:15px}
+svg.dg .sm{font-size:13px;fill:var(--mute)}
+svg.dg .bd{font-weight:700}
+svg.dg .bx{fill:var(--card);stroke:var(--c);stroke-width:2}
+svg.dg .bs{fill:var(--c-soft);stroke:var(--c);stroke-width:1.5}
+svg.dg .wn{fill:var(--warn-soft);stroke:var(--warn);stroke-width:1.5}
+svg.dg .ok{fill:var(--tip-soft);stroke:var(--tip);stroke-width:1.5}
+svg.dg .ar{stroke:var(--mute);stroke-width:2;fill:none}
+svg.dg .ah{fill:var(--mute)}
+.cmdtable td:first-child{white-space:nowrap}
+.qbar{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between;background:var(--c-soft);border-radius:10px;padding:10px 14px;margin:12px 0;font-weight:600}
+.qcard{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:14px 0;background:var(--card)}
+.qcard h3{margin:0 0 10px;font-size:16px;color:var(--ink)}
+.qcard h3 span{color:var(--c);margin-right:6px}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;padding:9px 13px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--c)}
+.opt:disabled{cursor:default}
+.opt.right{background:var(--tip-soft);border-color:var(--tip);font-weight:600}
+.opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.exp{display:none;margin-top:8px;padding:8px 12px;border-radius:8px;background:var(--c-soft);font-size:14.5px}
+.exp.show{display:block}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 16px;font:inherit;cursor:pointer}
+.btn:hover{border-color:var(--c)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#result{display:none;margin:14px 0;padding:14px 16px;border-radius:12px;border:2px solid var(--c);background:var(--card);font-size:17px}
+footer{text-align:center;color:var(--mute);font-size:13px;margin-top:30px}
+@media(max-width:560px){section{padding:16px 14px}}
+details{border:1px solid var(--line);border-radius:10px;margin:8px 0;background:var(--card)}
+summary{cursor:pointer;padding:9px 14px;font-weight:600}
+details[open] summary{border-bottom:1px solid var(--line);color:var(--c)}
+details .ans{padding:6px 14px 10px}
+.goal{border:1px dashed var(--c);border-radius:10px;padding:8px 14px;margin:10px 0;background:var(--c-soft)}
+</style></head>
+<body><div class="wrap">
+<a class="back" href="../rhcsa-dashboard.html">&larr; Back to dashboard</a>
+<header class="hero"><small>RH124 &middot; CHAPTER 14 &middot; RHEL 10</small><h1>Accessing Removable Media &amp; Finding Files</h1><p>Identify block devices with <mark>lsblk</mark>, mount and unmount file systems safely by <mark>UUID</mark>, and locate any file using <mark>locate</mark> and <mark>find</mark>.</p></header>
+<nav class="toc" aria-label="Chapter sections"><a href="#devices">Devices & space</a><a href="#mount">Mount & umount</a><a href="#find">locate & find</a><a href="#lab">Lab</a><a href="#interview">Interview Q&A</a><a href="#cheat">Commands list</a><a href="#quiz">Quiz</a></nav>
+
+<section id="devices"><h2><span class="n">1</span>File systems &amp; block device names</h2>
+<div class="why"><b>Why?</b> Linux does not use Windows drive letters like C: or D:. Instead, every disk is a file in <code>/dev/</code> that you attach ("mount") onto a folder!</div>
+<p>Storage devices appear as <b>block device files</b> inside <code>/dev/</code> (their first letter in <code>ls -l</code> is <code>b</code>).</p>
+<div class="tblwrap"><table><tr><th>Storage type</th><th>Whole disk</th><th>Partitions</th></tr><tr><td>SATA / SCSI / USB / virtio-scsi</td><td><code>/dev/sda</code>, <code>/dev/sdb</code></td><td><code>/dev/sda1</code>, <code>/dev/sda2</code></td></tr><tr><td>Virtio-blk (KVM virtual machines)</td><td><code>/dev/vda</code>, <code>/dev/vdb</code></td><td><code>/dev/vda1</code>, <code>/dev/vdb2</code></td></tr><tr><td>NVMe SSDs</td><td><code>/dev/nvme0n1</code></td><td><code>/dev/nvme0n1p1</code>, <code>/dev/nvme0n1p2</code></td></tr><tr><td>SD / MMC / eMMC cards</td><td><code>/dev/mmcblk0</code></td><td><code>/dev/mmcblk0p1</code></td></tr><tr><td>LVM Logical Volumes</td><td colspan="2"><code>/dev/vg_name/lv_name</code> (linked via <code>/dev/mapper/vg_name-lv_name</code>)</td></tr></table></div>
+<h3>Common RHEL 10 file systems</h3>
+<div class="tblwrap"><table><tr><th>File system</th><th>Best used for</th></tr><tr><td><b>XFS</b></td><td>Default RHEL file system — fast, high-performance, handles very large files</td></tr><tr><td><b>ext4</b></td><td>Classic Linux file system (can be shrunk as well as grown)</td></tr><tr><td><b>exFAT</b></td><td><b>Newly supported in RHEL 10!</b> Great for USB drives and SD cards shared with Windows/macOS</td></tr><tr><td><b>GFS2</b></td><td>Clustered file system shared across multiple servers</td></tr></table></div>
+<h3>Inspecting disks &amp; free space</h3>
+<pre class="term"><span class="p">$ </span>lsblk -fp                  <span class="c"># Tree view: full path, FSTYPE, UUID, available space, mountpoint</span>
+<span class="p"># </span>blkid                      <span class="c"># Show UUID and TYPE for all block devices</span>
+<span class="p">$ </span>df -h                      <span class="c"># Disk Free on mounted file systems (1024-based: GiB/MiB)</span>
+<span class="p">$ </span>df -H                      <span class="c"># Disk Free in 1000-based units (GB/MB)</span>
+<span class="p">$ </span>du -sh /usr/share          <span class="c"># Disk Usage of a folder (-s summary, -h human-readable)</span></pre>
+</section>
+
+<section id="mount"><h2><span class="n">2</span>Mounting and unmounting file systems</h2>
+<div class="why"><b>Why?</b> You cannot read or write files on a partition or USB stick until it is mounted on a directory (mount point).</div>
+<svg class="dg" viewBox="0 0 900 175" role="img" aria-label="Mounting a block device by UUID onto an empty mount point">
+<defs><marker id="a14" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+<rect class="bs" x="20" y="35" width="260" height="95" rx="12"/><text class="bd" x="150" y="70" text-anchor="middle">Block Device (/dev/sdb1)</text><text class="sm" x="150" y="94" text-anchor="middle">FSTYPE: xfs</text><text class="sm" x="150" y="114" text-anchor="middle">UUID: 2dfe4a17-d529-...</text>
+<line class="ar" x1="282" y1="82" x2="388" y2="82" marker-end="url(#a14)"/><text class="sm" x="335" y="70" text-anchor="middle">mount</text>
+<rect class="ok" x="390" y="35" width="240" height="95" rx="12"/><text class="bd" x="510" y="70" text-anchor="middle">Mount Point (/mnt/part1)</text><text class="sm" x="510" y="94" text-anchor="middle">Must exist already</text><text class="sm" x="510" y="114" text-anchor="middle">Should be empty!</text>
+<line class="ar" x1="632" y1="82" x2="698" y2="82" marker-end="url(#a14)"/>
+<rect class="wn" x="700" y="35" width="180" height="95" rx="12"/><text class="bd" x="790" y="70" text-anchor="middle">Temporary!</text><text class="sm" x="790" y="94" text-anchor="middle">Lost on reboot</text><text class="sm" x="790" y="114" text-anchor="middle">unless in /etc/fstab</text>
+</svg>
+<pre class="term"><span class="c"># 1. Find the device and its UUID:</span>
+<span class="p"># </span>lsblk -fp /dev/sdb
+<span class="o">/dev/sdb1  xfs  2dfe4a17-d529-480a-a53e-9c28ff49545e</span>
+
+<span class="c"># 2. Make sure the mount point exists, then mount (by device OR by UUID):</span>
+<span class="p"># </span>mkdir -p /mnt/part1
+<span class="p"># </span>mount /dev/sdb1 /mnt/part1
+<span class="p"># </span>mount UUID="2dfe4a17-d529-480a-a53e-9c28ff49545e" /mnt/part1   <span class="c"># Preferred!</span>
+
+<span class="c"># 3. Unmount when finished:</span>
+<span class="p"># </span>umount /mnt/part1</pre>
+<div class="warn"><b>Fixing "umount: /mnt/part1: target is busy"</b>You cannot unmount a directory while any shell or program is using it (for example, if your own terminal is still <code>cd</code>'d inside <code>/mnt/part1</code>!).<br>
+1. Run <code>cd</code> to leave the directory.<br>
+2. Run <code>lsof /mnt/part1</code> to see which process is holding an open file there, then close or stop it, and retry <code>umount</code>.</div>
+<div class="note"><b>Desktop auto-mount &amp; persistence</b>In GNOME, plugging in a USB drive automatically mounts it at <code>/run/media/USER/LABEL</code>. Manual <code>mount</code> commands are <b>not permanent</b> across reboots — permanent mounts go in <code>/etc/fstab</code> (covered in RH134 Ch10). If a mount point is not empty, its old files are hidden (not deleted) until you unmount.</div>
+</section>
+
+<section id="find"><h2><span class="n">3</span>Finding files: locate, find &amp; grep</h2>
+<div class="why"><b>Why?</b> Searching for files by name, owner, permissions, size, or age is one of the most tested skills on the RHCSA exam!</div>
+<h3>1. Fast indexed search: <code>locate</code></h3>
+<p><code>locate</code> searches a pre-built database instead of scanning the live disk, so it is instant — but it will miss brand-new files until you refresh the database with <code>sudo updatedb</code>.</p>
+<pre class="term"><span class="p">$ </span>sudo updatedb                    <span class="c"># Refresh the locate database</span>
+<span class="p">$ </span>locate rsyslog.conf              <span class="c"># Fast search anywhere in path</span>
+<span class="p">$ </span>locate -i networkmanager.conf    <span class="c"># -i = case-insensitive</span>
+<span class="p">$ </span>locate -n 5 passwd               <span class="c"># -n 5 = show only first 5 results</span></pre>
+<div class="tip"><b>RHEL 10 Update / Correction</b>The textbook still says "mlocate database", while modern RHEL uses <b><code>plocate</code></b> (a much faster drop-in replacement). Don't worry — the commands <code>locate</code> and <code>updatedb</code> work identically!</div>
+
+<h3>2. Real-time power search: <code>find</code></h3>
+<p><code>find</code> scans the live file system right now. It is slightly slower than <code>locate</code>, but 100% up-to-date and can filter by almost any file property. <b>Always quote wildcards</b> (like <code>'*.txt'</code>) so Bash doesn't expand them before <code>find</code> sees them!</p>
+<div class="tblwrap"><table><tr><th>Filter</th><th>Example command</th><th>What it finds</th></tr><tr><td>Name / ignore case</td><td><code>find /etc -name '*pass*'</code> / <code>-iname</code></td><td>Files whose name matches pattern</td></tr><tr><td>Owner / Group / UID</td><td><code>find /var -user root -group mail</code></td><td>Files owned by specific user/group (or <code>-uid 1000</code>)</td></tr><tr><td>Permissions (exact)</td><td><code>find /home -perm 764 -ls</code></td><td>Exact permission match (<code>-ls</code> shows details)</td></tr><tr><td>Permissions (ALL bits: <code>-</code>)</td><td><code>find /home -perm -004</code></td><td>At least world-readable (all listed bits must be set)</td></tr><tr><td>Permissions (ANY bit: <code>/</code>)</td><td><code>find /home -perm /442</code></td><td>Any one of the listed permission bits is set</td></tr><tr><td>Size</td><td><code>find /usr/share -size +5M -size -10M</code></td><td>Larger than 5M and smaller than 10M (units: <code>k</code>, <code>M</code>, <code>G</code>)</td></tr><tr><td>Modified time</td><td><code>find /home -mmin -120</code> / <code>-mtime +7</code></td><td>Modified in last 120 mins / more than 7 days ago</td></tr><tr><td>File type</td><td><code>find /dev -type b</code></td><td><code>f</code> regular file, <code>d</code> directory, <code>l</code> symlink, <code>b</code> block device</td></tr><tr><td>Hard links</td><td><code>find / -type f -links +1</code></td><td>Regular files with more than 1 hard link</td></tr></table></div>
+<h3>3. Search text inside files: <code>grep -r</code></h3>
+<pre class="term"><span class="p">$ </span>grep -r "Listen" /etc/httpd/     <span class="c"># Recursively search for text inside files</span></pre>
+</section>
+
+<section id="lab"><h2><span class="n">4</span>Lab: Mount by UUID &amp; find files</h2>
+<div class="goal"><b>Goal:</b> Mount <code>/dev/sdb1</code> by UUID on <code>/mnt/system-report</code>, save disk usage of <code>/usr/share</code>, and save <code>locate</code> and <code>find</code> results inside it.</div>
+<ol class="steps">
+<li><span>Start lab: <code>lab start fs-review</code> and SSH to <code>root@serverb</code>.</span></li>
+<li><span>Get UUID: <code>lsblk -fp /dev/sdb</code></span></li>
+<li><span>Mount by UUID: <code>mount UUID="48bd5...3337a" /mnt/system-report</code></span></li>
+<li><span>Verify mount: <code>lsblk -fp /dev/sdb1</code></span></li>
+<li><span>Save disk usage: <code>du /usr/share &gt; /mnt/system-report/disk-usage.txt</code></span></li>
+<li><span>Save locate output: <code>locate rsyslog.conf &gt; /mnt/system-report/search1.txt</code></span></li>
+<li><span>Save find output: <code>find /usr/share -size +5M -size -10M &gt; /mnt/system-report/search2.txt</code></span></li>
+<li><span>Grade &amp; finish on workstation: <code>lab grade fs-review</code> then <code>lab finish fs-review</code>.</span></li>
+</ol>
+</section>
+
+<section id="interview"><h2><span class="n">5</span>Interview Q&amp;A</h2>
+<details><summary>Why is mounting by UUID better than mounting by /dev/sdb1?</summary><div class="ans">Device letters like <code>/dev/sdb</code> can change if you add or remove disks at boot. A UUID is written inside the file system itself and never changes.</div></details>
+<details><summary>What is the difference between df -h and du -sh?</summary><div class="ans"><code>df -h</code> shows free/used space for entire mounted file systems. <code>du -sh DIR</code> calculates the total space used by a specific directory and its contents.</div></details>
+<details><summary>What is the difference between -perm -004 and -perm /004 in find?</summary><div class="ans"><code>-</code> means ALL specified permission bits must be set. <code>/</code> means ANY of the specified permission bits can be set.</div></details>
+<details><summary>Why did locate fail to find a file I created 10 seconds ago?</summary><div class="ans"><code>locate</code> reads a daily index database. Run <code>sudo updatedb</code> to update the index, or use <code>find</code> for real-time search.</div></details>
+</section>
+
+<section id="cheat"><h2><span class="n">6</span>All commands in one list</h2>
+<div class="tblwrap"><table class="cmdtable"><tr><th>Command</th><th>Use</th></tr><tr><td><code>lsblk -fp</code> / <code>blkid</code></td><td>List block devices, file system types, UUIDs, mount points</td></tr><tr><td><code>df -h</code> / <code>df -H</code></td><td>Show mounted file systems &amp; free space (1024 vs 1000)</td></tr><tr><td><code>du -sh /path</code></td><td>Show total disk usage of a directory</td></tr><tr><td><code>mount UUID="..." /mnt/dir</code></td><td>Mount a file system by UUID</td></tr><tr><td><code>umount /mnt/dir</code></td><td>Unmount a file system</td></tr><tr><td><code>lsof /mnt/dir</code></td><td>Find processes blocking unmount ("target is busy")</td></tr><tr><td><code>sudo updatedb</code> / <code>locate -i NAME</code></td><td>Update index / fast case-insensitive file search</td></tr><tr><td><code>find /path -name '*.conf'</code></td><td>Real-time search by name (quote wildcards!)</td></tr><tr><td><code>find /path -user U -perm -004 -size +10M</code></td><td>Combine filters for owner, permissions, size</td></tr><tr><td><code>grep -r "text" /path</code></td><td>Search for text inside files recursively</td></tr></table></div>
+</section>
+
+<section id="quiz"><h2><span class="n">7</span>Quiz: test yourself</h2>
+<p class="lead">10 multiple-choice questions on Storage, Mounting, and Finding Files.</p>
+<div class="qbar"><span id="prog">Answered: 0 / 10</span><span id="sc">Correct: 0</span><button class="btn" id="rs" type="button">Restart quiz</button></div>
+<div id="qs"></div><div id="result" role="status"></div>
+</section>
+
+<footer>RH124 &middot; Chapter 14 &middot; Accessing Removable Media &amp; Finding Files</footer></div>
+<script>
+const Q=[{"q": "Which file system is newly supported in RHEL 10 for removable media like USB drives?", "o": ["NTFS", "exFAT", "HFS+", "ZFS"], "a": 1, "e": "RHEL 10 adds official support for exFAT on removable media."}, {"q": "What is the device name for the first partition of the first NVMe SSD?", "o": ["/dev/sda1", "/dev/vda1", "/dev/nvme0n1p1", "/dev/mmcblk0p1"], "a": 2, "e": "NVMe partitions use p1, p2 after the namespace name (nvme0n1p1)."}, {"q": "Which command shows block devices with their full paths, FSTYPE, UUID, and mount points?", "o": ["df -h", "lsblk -fp", "du -sh", "lsof"], "a": 1, "e": "lsblk -fp gives full paths (-p) and file-system info (-f)."}, {"q": "What happens if you mount a partition onto a non-empty directory?", "o": ["The existing files are permanently deleted", "The existing files are hidden until you unmount", "Linux formats the directory", "Mount always fails"], "a": 1, "e": "Existing files are temporarily hidden and reappear once unmounted."}, {"q": "You run <code>umount /mnt/data</code> and see <code>target is busy</code>. Which command shows what is using it?", "o": ["lsblk /mnt/data", "lsof /mnt/data", "blkid /mnt/data", "updatedb /mnt/data"], "a": 1, "e": "lsof lists open files and processes using that mount point."}, {"q": "Where does GNOME automatically mount a removable USB drive?", "o": ["/mnt/usb", "/media/root", "/run/media/USER/LABEL", "/etc/fstab"], "a": 2, "e": "Graphical environments auto-mount removable media under /run/media/USER/LABEL."}, {"q": "Why did <code>locate newfile.txt</code> return nothing right after you created it?", "o": ["locate only works on /etc", "The locate database hasn't been updated yet (run sudo updatedb)", "newfile.txt is too small", "locate is case-sensitive only"], "a": 1, "e": "locate uses an index updated daily or manually via sudo updatedb."}, {"q": "Why should you write <code>find /etc -name '*.conf'</code> with quotes around <code>*.conf</code>?", "o": ["To prevent Bash from expanding * before find runs", "Because find requires double quotes only", "To make it case-insensitive", "To search faster"], "a": 0, "e": "Without quotes, Bash expands *.conf in your current folder first!"}, {"q": "Which command finds regular files larger than 10 megabytes in <code>/var</code>?", "o": ["find /var -type f -size +10M", "find /var -type d -size 10M", "locate -size +10M /var", "du -sh +10M /var"], "a": 0, "e": "-type f matches regular files; -size +10M matches files larger than 10M."}, {"q": "What is the difference between <code>df -h</code> and <code>df -H</code>?", "o": ["-h uses powers of 1024 (GiB); -H uses powers of 1000 (GB)", "-h shows hidden files", "-H shows hard links", "They are identical"], "a": 0, "e": "-h is binary (1024) and -H is SI decimal (1000)."}];
+
+const N=Q.length,qs=document.getElementById("qs"),prog=document.getElementById("prog"),sc=document.getElementById("sc"),res=document.getElementById("result");
+let done=0,good=0;
+function build(){
+ qs.innerHTML="";done=0;good=0;res.style.display="none";upd();
+ Q.forEach((it,i)=>{
+  const c=document.createElement("div");c.className="qcard";
+  const h=document.createElement("h3");h.innerHTML="<span>Q"+(i+1)+".</span>"+it.q;c.appendChild(h);
+  const ex=document.createElement("div");ex.className="exp";
+  const bs=[];
+  it.o.forEach((t,j)=>{
+   const b=document.createElement("button");b.type="button";b.className="opt";b.textContent=t;
+   b.onclick=()=>{
+    bs.forEach(x=>x.disabled=true);
+    bs[it.a].classList.add("right");
+    if(j===it.a){good++;ex.innerHTML="<b>Right.</b> "+it.e}else{b.classList.add("wrong");ex.innerHTML="<b>Not quite.</b> "+it.e}
+    ex.classList.add("show");done++;upd();
+    if(done===N)finish();
+   };
+   bs.push(b);c.appendChild(b);
+  });
+  c.appendChild(ex);qs.appendChild(c);
+ });
+}
+function upd(){prog.textContent="Answered: "+done+" / "+N;sc.textContent="Correct: "+good}
+function finish(){
+ const p=Math.round(good*100/N);
+ let m=p>=85?"Great work. You know this chapter.":p>=60?"Good. Read the questions you missed again.":"Read the chapter once more, then retry.";
+ res.innerHTML="<b>Final score: "+good+" / "+N+" ("+p+"%)</b><br>"+m;
+ res.style.display="block";res.scrollIntoView({behavior:"smooth",block:"center"});
+}
+document.getElementById("rs").onclick=()=>{build();document.getElementById("quiz").scrollIntoView({behavior:"smooth"})};
+build();
+
+</script></body></html>
